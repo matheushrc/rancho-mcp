@@ -10,8 +10,7 @@ from src.core.settings import COOKIES_PATH
 
 
 async def validate_cookies(cookies: list[dict[str, Any]]) -> bool:
-    """Valida se os cookies fornecidos são válidos fazendo uma requisição de teste.
-    """
+    """Valida se os cookies fornecidos são válidos fazendo uma requisição de teste."""
     # Check if any cookie has expired
     for cookie in cookies:
         if time.time() > cookie["expires"]:
@@ -44,7 +43,9 @@ async def get_cookies() -> dict[str, str]:
         # Aguarda o botão do carrinho estar visível e clicável
         cart_button_selector = 'button[title="Carrinho"]'
         await page.wait_for_selector(
-            cart_button_selector, state="visible", timeout=60000,
+            cart_button_selector,
+            state="visible",
+            timeout=60000,
         )
 
         # Extrai os cookies
@@ -53,11 +54,13 @@ async def get_cookies() -> dict[str, str]:
         for c in all_cookies:
             if c.get("name") in {"vip-token", "sessao-id"}:
                 cookie_dict = cast("dict[str, Any]", c)
-                cookies_list.append({
-                    "name": cookie_dict["name"],
-                    "value": cookie_dict["value"],
-                    "expires": cookie_dict["expires"],
-                })
+                cookies_list.append(
+                    {
+                        "name": cookie_dict["name"],
+                        "value": cookie_dict["value"],
+                        "expires": cookie_dict["expires"],
+                    }
+                )
 
         # Salva os cookies em um arquivo JSON
         with open(COOKIES_PATH, "w") as f:

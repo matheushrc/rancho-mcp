@@ -37,10 +37,12 @@ class SearchParams(BaseModel):
     departamento: int | None = Field(description="Department ID filter", default=0)
     secao: int | None = Field(description="Section ID filter", default=0)
     orderby: OrderType | None = Field(
-        description="Order by filter", default="produto.preco:asc",
+        description="Order by filter",
+        default="produto.preco:asc",
     )
     only_available: bool = Field(
-        description="Filter out unavailable (out of stock) products", default=True,
+        description="Filter out unavailable (out of stock) products",
+        default=True,
     )
 
 
@@ -70,7 +72,9 @@ def rebuild_product_data(item: dict[str, Any]) -> dict[str, Any]:
 
 
 def fuzzwuzzy_filtering(
-    products: list[CeleiroProduct], keywords: list[str], threshold: int = 80,
+    products: list[CeleiroProduct],
+    keywords: list[str],
+    threshold: int = 80,
 ) -> list[CeleiroProduct]:
     from fuzzywuzzy import fuzz
 
