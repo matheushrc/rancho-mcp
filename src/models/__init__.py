@@ -1,4 +1,4 @@
-from src.models.Celeiro import CeleiroProduct, UnitTypes
+from src.models.celeiro import CeleiroProduct, UnitTypes
 
 __all__ = [
     "CeleiroProduct",
