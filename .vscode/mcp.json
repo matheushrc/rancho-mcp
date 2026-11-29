@@ -1,0 +1,16 @@
+{
+    "servers": {
+        "celeiro-mcp": {
+            "type": "stdio",
+            "command": "uv",
+            "args": [
+                "run",
+                "--directory",
+                "${workspaceFolder}",
+                "python",
+                "src/servers/celeiro.py"
+            ]
+        }
+    },
+    "inputs": []
+}
