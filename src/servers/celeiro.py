@@ -1,10 +1,10 @@
 import sys
 from pathlib import Path
-from typing import Any, Literal, TypeAlias, cast
+from typing import Any, Literal, cast
 
-import requests
-from mcp.server.fastmcp import FastMCP
-from mcp.server.fastmcp.utilities.logging import configure_logging, get_logger
+import httpx
+from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver.utilities.logging import configure_logging, get_logger
 from pydantic import BaseModel, Field
 
 # Updated: Fixed cookies.json path to use absolute path
@@ -13,16 +13,16 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 from src.models import CeleiroProduct, UnitTypes
 from src.utils import get_cookies
 
-# Configure logging for FastMCP
+# Configure logging for MCPServer
 configure_logging(level="INFO")
 logger = get_logger(__name__)
 
-mcp = FastMCP(name="celeiro")
+mcp = MCPServer(name="celeiro")
 
 
 SEARCH_ENDPOINT = "https://services.vipcommerce.com.br/api-admin/v1/org/25/filial/1/centro_distribuicao/1/loja/buscas/produtos/termo/{termo_de_busca}"
 
-OrderType: TypeAlias = Literal[
+type OrderType = Literal[
     "produto.preco:asc",
     "produto.preco:desc",
     "produto.nome:asc",
@@ -154,11 +154,12 @@ async def get_offers(
     page = 1
 
     while True:
-        response = requests.get(
-            OFFERS_ENDPOINT,
-            headers=headers,
-            params={"page": page},
-        )
+        async with httpx.AsyncClient() as client:
+            response = await client.get(
+                OFFERS_ENDPOINT,
+                headers=headers,
+                params={"page": page},
+            )
         body = response.json()
 
         if not body.get("success") or "data" not in body:
@@ -213,23 +214,24 @@ async def search_product(
     """
     keywords = product_name.split(" ")
     cookies = await get_cookies()
-    produtos = requests.get(
-        SEARCH_ENDPOINT.format(termo_de_busca=product_name),
-        headers={
-            "OrganizationId": "25",
-            "DomainKey": "celeiro.com.br",
-            "Authorization": cookies["vip-token"],
-            "sessao-id": cookies["sessao-id"],
-        },
-        params={
-            "min": search_params.min if search_params else None,
-            "max": search_params.max if search_params else None,
-            "em_oferta": search_params.em_oferta if search_params else None,
-            "departamento": search_params.departamento if search_params else None,
-            "secao": search_params.secao if search_params else None,
-            "orderby": search_params.orderby if search_params else None,
-        },
-    )
+    async with httpx.AsyncClient() as client:
+        produtos = await client.get(
+            SEARCH_ENDPOINT.format(termo_de_busca=product_name),
+            headers={
+                "OrganizationId": "25",
+                "DomainKey": "celeiro.com.br",
+                "Authorization": cookies["vip-token"],
+                "sessao-id": cookies["sessao-id"],
+            },
+            params={
+                "min": search_params.min if search_params else None,
+                "max": search_params.max if search_params else None,
+                "em_oferta": search_params.em_oferta if search_params else None,
+                "departamento": search_params.departamento if search_params else None,
+                "secao": search_params.secao if search_params else None,
+                "orderby": search_params.orderby if search_params else None,
+            },
+        )
 
     body = produtos.json()
     if "data" not in body or "produtos" not in body["data"]:

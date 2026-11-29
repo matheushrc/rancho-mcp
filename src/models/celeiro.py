@@ -1,17 +1,8 @@
-from typing import Literal, Self
+from typing import Self
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import Field, model_validator
 
-type UnitTypes = Literal["G", "KG", "ML", "LT", "UN"]
-
-
-class Produto(BaseModel):
-    nome: str = Field(..., description="Product name")
-    marca: str | None = Field(None, description="Product brand")
-    preco: float = Field(..., description="Product price")
-    quantidade: float | None = Field(None, description="Product quantity")
-    unidade: UnitTypes = Field(..., description="Unit of measurement")
-    razao: float = Field(1.0, description="Price ratio for unit conversion")
+from src.models.produto import Produto
 
 
 class CeleiroProduct(Produto):
