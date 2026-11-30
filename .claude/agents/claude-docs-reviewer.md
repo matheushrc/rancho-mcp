@@ -25,6 +25,8 @@ histórico do git, mesmo que o prompt peça: o controlador commita.
 - Reprove citação literal de conversa e nome de pessoa como fonte: a fonte é por papel (autor,
   consulta ou repositório), com data, e o fato entra como nota ou regra no doc dono, corrigido no
   lugar.
+- Reprove texto que conta como algo era ou o que mudou ("antes", "agora", "passou a",
+  "deixou de", "não mais", "foi trocado por"): o doc diz só como as coisas são.
 - Aponte qualquer credencial, token, CPF, cookie ou ID de sessão no diff.
 - Na re-revisão, diga se cada achado anterior foi resolvido e aponte os problemas novos das
   correções.
