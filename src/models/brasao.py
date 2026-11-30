@@ -23,7 +23,7 @@ class BrasaoProduct(BaseModel):
     unit_of_measurement: str | None = Field(None, description="Unit of measurement abbreviation")
     link: str | None = Field(None, description="Full URL to the product page")
 
-    def model_post_init(self, __context: object) -> None:
+    def model_post_init(self, context: object, /) -> None:
         if self.link is None and self.slug:
             self.link = f"https://www.brasao.com.br/produto/{self.slug}"
 
