@@ -128,6 +128,16 @@ Gerado por `scripts/docs_sumario.py`; não edite à mão. Leia o trecho com Read
   - `23-31` OrderDetails (query)
   - `33-71` CancelOrder (mutation)
 
+## docs/superpowers/plans/2026-11-30-preferencias.md — Preferências de compra pelo MCP: plano de implementação
+
+- `1-293` Preferências de compra pelo MCP: plano de implementação
+  - `19-38` Global Constraints
+  - `40-293` Review Focus
+    - `55-72` Task 1: pytest no grupo dev
+    - `74-187` Task 2: módulo de preferências
+    - `189-262` Task 3: tools e instruções nos dois servidores
+    - `264-293` Task 4: container e docs
+
 ## docs/superpowers/specs/2026-11-30-preferencias-design.md — Preferências de compra pelo MCP: design
 
 - `1-91` Preferências de compra pelo MCP: design

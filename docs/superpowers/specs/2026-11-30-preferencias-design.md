@@ -1,6 +1,6 @@
 # Preferências de compra pelo MCP: design
 
-Status: proposta, aguardando aprovação do autor (30/11/2026).
+Status: aprovado pelo autor (30/11/2026).
 
 ---
 
