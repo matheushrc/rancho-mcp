@@ -12,8 +12,8 @@ Estado verificado em 30/11/2026 (fonte: repositório e consulta).
 - A imagem roda Python 3.15.2 (`python:3.15.2-slim-trixie`) sem as dependências de dev. O builder
   usa a imagem da Astral `ghcr.io/astral-sh/uv:0.13.7-python3.15-trixie-slim`, fixada por digest.
 - O runtime roda como o usuário `nonroot` (uid 9999) e leva só `.venv`, `src/`, `pyproject.toml`
-  e `uv.lock`. O `.dockerignore` deixa de fora `.env`, `.playwright-mcp/`, `docs/`, `scripts/` e
-  outros arquivos que os servidores não usam: nenhuma credencial entra na imagem.
+  e `uv.lock`. O `.dockerignore` só deixa entrar no build `pyproject.toml`, `uv.lock` e `src/`:
+  nenhuma credencial entra na imagem.
 - `docker-compose.yml` tem uma imagem (`rancho-mcp`) e dois serviços, `brasao` e `rancho`, em
   HTTP (`MCP_TRANSPORT=http`, com `MCP_HOST=0.0.0.0` dentro do container; variáveis em
   [Transporte](docs/ARCHITECTURE.md#transporte)). As portas são publicadas só no loopback do host:

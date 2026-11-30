@@ -1,26 +1,11 @@
-# Segredos e dados de sessão
-.env
-.env.*
-.playwright-mcp/
-cookies.json
+# Lista de permissão: o contexto do build leva só o que a imagem usa (ver Dockerfile).
+# Todo o resto, inclusive .env, .playwright-mcp/ e arquivos novos, fica de fora.
+*
 
-# Fora do que os servidores usam
-apps/
-compras/
-docs/
-scripts/
-tests/
-.claude/
-.vscode/
-*.md
+!pyproject.toml
+!uv.lock
+!src/
 
-# Ambiente, versionamento e caches
-.venv/
-.git/
-.gitignore
+# Caches dentro de src/
 **/__pycache__/
 **/*.py[cod]
-.ruff_cache/
-.pytest_cache/
-.mypy_cache/
-.ipynb_checkpoints/
