@@ -88,7 +88,8 @@ async def add_to_cart(
 
     Args:
         product_id: ID of the product to add. Obtain from search_products().
-        quantity: Quantity to add. Use 0 to remove the item.
+        quantity: Final quantity of the product in the cart; it replaces the current
+            quantity instead of adding to it. Use 0 to remove the item.
         store_id: Store ID the product belongs to.
         token: JWT access token obtained from login.
 
