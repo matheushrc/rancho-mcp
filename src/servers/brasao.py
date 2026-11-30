@@ -35,7 +35,9 @@ STORES = {
 }
 
 
-async def _graphql(query: str, variables: dict | None = None, token: str | None = None) -> dict:
+async def _graphql(
+    query: str, variables: dict | None = None, token: str | None = None
+) -> dict:
     headers = dict(HEADERS)
     if token:
         headers["Authorization"] = f"Bearer {token}"
@@ -60,7 +62,9 @@ def _parse_product(p: dict) -> BrasaoProduct:
         slug=p["slug"],
         image=p.get("image"),
         price=float(p["price"]),
-        price_with_discount=float(p["priceWithDiscount"]) if p.get("priceWithDiscount") else None,
+        price_with_discount=float(p["priceWithDiscount"])
+        if p.get("priceWithDiscount")
+        else None,
         discount=float(p["discount"]) if p.get("discount") else None,
         brand=p.get("brand"),
         department=p.get("department"),
@@ -192,7 +196,9 @@ async def search_products(
     records = result.get("records", 0)
 
     products = [_parse_product(p) for p in products_raw]
-    logger.info(f"search_products('{search}'): {len(products)}/{records} returned (page {page})")
+    logger.info(
+        f"search_products('{search}'): {len(products)}/{records} returned (page {page})"
+    )
     return products
 
 
@@ -338,7 +344,9 @@ async def add_to_cart(
         logger.error(f"add_to_cart error: {errors}")
         raise ValueError(f"GraphQL error: {errors[0].get('message', 'Unknown error')}")
 
-    logger.info(f"add_to_cart: product {product_id} x{quantity} added to store {store_id} cart")
+    logger.info(
+        f"add_to_cart: product {product_id} x{quantity} added to store {store_id} cart"
+    )
 
     # Return the updated cart so the user sees the full picture
     return await get_cart(store_id=store_id, token=token)

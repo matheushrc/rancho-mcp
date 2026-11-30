@@ -19,8 +19,12 @@ class BrasaoProduct(BaseModel):
     brand: str | None = Field(None, description="Product brand")
     department: str | None = Field(None, description="Product department")
     stock: float | None = Field(None, description="Stock quantity")
-    weighable: bool | None = Field(None, description="Whether the product is sold by weight")
-    unit_of_measurement: str | None = Field(None, description="Unit of measurement abbreviation")
+    weighable: bool | None = Field(
+        None, description="Whether the product is sold by weight"
+    )
+    unit_of_measurement: str | None = Field(
+        None, description="Unit of measurement abbreviation"
+    )
     link: str | None = Field(None, description="Full URL to the product page")
 
     def model_post_init(self, context: object, /) -> None:
