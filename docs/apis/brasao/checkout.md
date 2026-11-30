@@ -9,6 +9,8 @@ um pedido real.
 > A execução autenticada não foi refeita.
 > Os argumentos das operações deste arquivo batem com os do app (fonte: repositório, 29/11/2026).
 
+---
+
 ## SaveCartDeliveryType (mutation)
 
 Define o tipo de entrega (DELIVERY ou PICK_UP) no carrinho.

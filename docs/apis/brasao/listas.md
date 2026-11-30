@@ -4,6 +4,8 @@ Listas de compras do consumidor. Só existem no app: o site não tem a tela (só
 
 > Validação de 29/11/2026 (fonte: consulta): as 9 operações, com o texto do app e sem token, devolvem `UNAUTHENTICATED` (forma válida), inclusive com `ShoppingListItemInput` `{modelId, checked}`. A coluna "Autenticada" vem de consulta autenticada, na mesma data.
 
+---
+
 ## Operações
 
 | Operação (app) | Campo raiz e argumentos | Retorno | Autenticada |

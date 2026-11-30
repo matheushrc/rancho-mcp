@@ -6,6 +6,8 @@ Login com CPF e senha. O `accessToken` devolvido vai nas outras operações aute
 
 > Validação de 29/11/2026 (fonte: consulta autenticada): `login` executado, devolve o `accessToken`.
 
+---
+
 ## login (mutation)
 
 Realiza login do usuário e retorna token JWT.
@@ -47,3 +49,5 @@ mutation login($username: String!, $password: String!) {
   "password": "<senha>"
 }
 ```
+
+---

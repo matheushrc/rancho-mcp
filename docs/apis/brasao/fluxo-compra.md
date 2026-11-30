@@ -19,3 +19,5 @@ operação ficam no arquivo indicado.
 `CancelOrder` não cancela com o usuário cliente ([pedidos.md](pedidos.md)): o passo 8 não tem volta.
 
 O MCP hoje cobre os passos 1 a 3 (`login`, `add_to_cart`, `set_item_remark` e `get_cart`).
+
+---

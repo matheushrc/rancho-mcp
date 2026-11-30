@@ -8,6 +8,8 @@ Operações capturadas no navegador durante uma navegação autenticada. Exigem 
 > mutation.
 > Os argumentos das operações deste arquivo batem com os do app (fonte: repositório, 29/11/2026).
 
+---
+
 ## AddOrUpdateCartItem (mutation)
 
 Adiciona ou atualiza um item no carrinho. Esta é a mutation real usada pelo site.

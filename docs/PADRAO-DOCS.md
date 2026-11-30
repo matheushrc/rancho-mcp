@@ -1,6 +1,6 @@
 # Padrão dos docs
 
-Regras que o documentador segue e o revisor de docs confere.
+Regras que o documentador segue e o revisor de docs confere. O `docs/SUMARIO.md` é o índice dos docs.
 
 ---
 
@@ -14,6 +14,7 @@ Cada fato mora num só doc dono; os outros só apontam com link para ele.
 | Problemas conhecidos | `docs/KNOWN_PROBLEMS.md` |
 | API GraphQL do Brasão, um arquivo por assunto (índice no README) | `docs/apis/brasao/` |
 | Este padrão | `docs/PADRAO-DOCS.md` |
+| Índice dos `.md` versionados, gerado por `scripts/docs_sumario.py` | `docs/SUMARIO.md` |
 | Uso do projeto | `README.md` |
 | Regras para agentes | `CLAUDE.md` |
 | Prompt do agente de compras | `prompts/system.prompt.md` e `.github/agents/mercado.agent.md` |
@@ -32,8 +33,11 @@ Cada fato mora num só doc dono; os outros só apontam com link para ele.
 - Sem a linha em branco, o `---` transforma o texto anterior num título `##` (título setext).
 - `---` na linha 1 vira frontmatter YAML: o divisor nunca vem antes do H1.
 - Um tema por seção.
-- Ficam fora dos divisores: `docs/.old-docs/**`, `docs/apis/**` (referência extensa de API),
-  `CLAUDE.md` e `.claude/**`.
+- Ficam fora dos divisores, e no sumário aparecem só com o título: `docs/.old-docs/**`,
+  `CLAUDE.md`, `.claude/**`, `prompts/**` e `.github/**` (os dois últimos são prompts lidos pelo
+  agente de compras). O `docs/SUMARIO.md`, gerado, também fica fora. Os `.md` de `docs/apis/**`
+  seguem a regra.
+- Os comandos que corrigem e conferem os divisores estão em "Como incluir ou alterar algo".
 
 ---
 
@@ -59,9 +63,15 @@ Cada fato mora num só doc dono; os outros só apontam com link para ele.
 
 ## Como incluir ou alterar algo
 
-1. Ache o doc dono do assunto na tabela acima.
-2. Leia só a seção dona (`offset` e `limit` do `Read`).
+1. Consulte o `docs/SUMARIO.md`, antes de procurar um assunto com `grep`, e a tabela acima para
+   achar o doc dono.
+2. Leia só a seção dona, pelo intervalo de linhas do sumário (`offset` e `limit` do `Read`).
 3. Edite a seção, sem duplicar o fato em outro doc. Doc novo entra na tabela acima no mesmo
    commit.
+4. Arquivo criado só entra no sumário depois do `git add`, feito pelo controlador (o script lê o
+   `git ls-files`).
+5. Regenere o sumário com `uv run python scripts/docs_sumario.py` e confira divisores e sumário
+   com `--check`. `--inserir-divisores` corrige os divisores mecanicamente. Os três rodam à
+   mão: não há pre-commit.
 
 ---

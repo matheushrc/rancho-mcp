@@ -6,6 +6,8 @@ Operações sobre pedidos já criados. Exigem token.
 > devolve `UNAUTHENTICATED`; um campo ou argumento inexistente devolveria 400 `invalid query`.
 > O argumento `description` e a execução autenticada não foram testados.
 
+---
+
 ## CancelOrder (mutation)
 
 Cancelaria um pedido existente, mas não funciona para o usuário cliente: com o token de cliente, o

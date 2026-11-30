@@ -7,6 +7,8 @@ token, que o MCP ainda não usa.
 >
 > `ecommerceFlyers`, `dynamicForms`, `ecommercePages`, `hasProductsOffersClub` e `featuredLinks` só existem no site; o app não as tem (fonte: repositório, 29/11/2026).
 
+---
+
 ## ecommerceFlyers
 
 Retorna encartes/folhetos promocionais da loja.

@@ -4,6 +4,8 @@ Lojas, departamentos e busca de produtos. Consultas públicas, sem token.
 
 > Validação de 29/11/2026 (fonte: consulta): as três consultas abaixo, rodadas como estão escritas, devolvem dados.
 
+---
+
 ## stores
 
 Lista todas as lojas disponíveis.
@@ -152,6 +154,8 @@ O app usa `ecommerceProduct(id: ID!)`. Serve para resolver o `modelId` dos itens
 
 Nomes reais pelo `__typename` (fonte: consulta, 29/11/2026). As listas de campos são parciais: o app usa também `departmentId`, `departmentSlug` e `description` em `EcommerceProduct`. `wholesale` vem como lista de `WholesalePrice` (`[]` sem atacado) e `children` de `StoreDepartment` é `[ChildDepartment!]` (fonte: consulta, 29/11/2026).
 
+---
+
 ### Store
 
 ```
@@ -171,6 +175,8 @@ address: StoreAddress
 coordinates: Coordinates
 departments: [StoreDepartment!]
 ```
+
+---
 
 ### EcommerceProduct
 
@@ -200,6 +206,8 @@ wholesale: [WholesalePrice]
 clubSale: ClubSale
 ```
 
+---
+
 ### StoreDepartment
 
 ```
@@ -210,6 +218,8 @@ avatarImage: String
 menuImage: String
 children: [ChildDepartment!]
 ```
+
+---
 
 ### ProductSortByType (enum)
 
@@ -225,6 +235,8 @@ ALPHABETICAL_DESC
 
 ## Exemplos cURL
 
+---
+
 ### Listar lojas
 
 ```bash
@@ -233,6 +245,8 @@ curl -X POST "https://fed-gateway.mercafacil.com/graphql" \
   -H "x-custom-origin: brasao.com.br" \
   -d '{"query":"query { stores { id name slug address { city { name } } } }"}'
 ```
+
+---
 
 ### Buscar produtos
 
@@ -243,6 +257,8 @@ curl -X POST "https://fed-gateway.mercafacil.com/graphql" \
   -d '{"query":"query { ecommerceProducts(storeId: \"1\", page: 1, pageSize: 5, search: \"cafe\") { records products { id name price } } }"}'
 ```
 
+---
+
 ### Listar departamentos
 
 ```bash
@@ -251,6 +267,8 @@ curl -X POST "https://fed-gateway.mercafacil.com/graphql" \
   -H "x-custom-origin: brasao.com.br" \
   -d '{"query":"query { store(id: \"1\") { departments { id name slug children { id name } } } }"}'
 ```
+
+---
 
 ### Produtos por departamento
 

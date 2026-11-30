@@ -19,11 +19,15 @@ As operações supostas da primeira exploração (`addItemToCart`, `deliverySlot
 outras) não existem na API e estão arquivadas em
 [.old-docs/brasao-api/operacoes-supostas.md](../../.old-docs/brasao-api/operacoes-supostas.md).
 
+---
+
 ## Endpoint
 
 ```
 POST https://fed-gateway.mercafacil.com/graphql
 ```
+
+---
 
 ## Headers Obrigatórios
 
@@ -31,6 +35,8 @@ POST https://fed-gateway.mercafacil.com/graphql
 | ----------------- | ------------------ |
 | `Content-Type`    | `application/json` |
 | `x-custom-origin` | `brasao.com.br`    |
+
+---
 
 ## IDs de Lojas
 
@@ -45,6 +51,8 @@ POST https://fed-gateway.mercafacil.com/graphql
 | 7   | Brasão Belvedere   | belvedere |
 | 8   | Brasão Mão de Vaca | maodevaca |
 
+---
+
 ## Notas
 
 - **Site e app** compartilham o gateway. O site é um app Next.js único da Mercafacil para todos os mercados, com rotas `[lang]/[tenant]/[store]` e 38 operações nos 55 chunks (fonte: repositório, 29/11/2026). O app tem mais operações: [operacoes-app.graphql](operacoes-app.graphql).
@@ -54,3 +62,5 @@ POST https://fed-gateway.mercafacil.com/graphql
 - **Rate limiting** (não verificado): API pode limitar requisições excessivas
 - **Backend** (inferência): NestJS com Apollo Server Federation
 - **Pedido mínimo**: veja [checkout.md](checkout.md#configurações-de-entrega).
+
+---

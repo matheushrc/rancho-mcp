@@ -10,9 +10,8 @@ tools com o parâmetro `supermarket` (hoje só o Brasão).
   Os dois estão registrados no escopo de usuário do Claude Code com esse comando; confira com
   `claude mcp list`.
 - Lint: `uv run ruff check src scripts` e `uv run ruff format src scripts`.
-- Sumário dos docs: `uv run python scripts/docs_sumario.py` regenera o `docs/SUMARIO.md`, e
-  `--check` confere se ele e os divisores `---` estão em dia (não há pre-commit; rode à mão).
-  Consulte o `docs/SUMARIO.md` antes de abrir um doc e leia só o intervalo de linhas da seção.
+- Sumário e divisores dos docs (`scripts/docs_sumario.py`): ver "Como incluir ou alterar algo" no
+  `docs/PADRAO-DOCS.md`.
 - Para checar se um servidor sobe sem cliente MCP, importe-o e liste as tools:
   `uv run python -c "import asyncio, src.servers.rancho as m; print(asyncio.run(m.mcp.list_tools()))"`.
 
@@ -163,6 +162,6 @@ respostas, logs ou mensagens de erro.
   controlador, antes ou depois do despacho. Depois de cada despacho, o controlador confere o estado
   real (arquivos alterados e saída dos comandos), sem confiar só no relatório, e envia à revisão as
   mudanças ainda não commitadas. Só commita depois que a revisão aprovar.
-- Quando o documentador criar um arquivo, o controlador dá `git add` nele e regenera o
-  `docs/SUMARIO.md` (o script lê o `git ls-files`) antes de enviar à revisão.
+- Arquivo novo criado pelo documentador: o controlador segue o passo do `git add` em "Como incluir
+  ou alterar algo", no `docs/PADRAO-DOCS.md`, antes de enviar à revisão.
 - Os agentes só valem após reiniciar a sessão.
