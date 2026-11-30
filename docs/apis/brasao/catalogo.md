@@ -93,7 +93,7 @@ Busca produtos com filtros, ordenação e paginação.
 | `price`        | `ProductPriceRangeInput` | Não         |
 | `slugPage`     | `String`                 | Não         |
 
-**`sortBy` valores:** `RELEVANCE`, `PRICE_ASC`, `PRICE_DESC`, `NAME_ASC`, `NAME_DESC`
+**`sortBy` valores:** `RELEVANCE`, `LOWER_PRICE`, `HIGHER_PRICE`, `ALPHABETICAL_ASC`, `ALPHABETICAL_DESC` (validados em 29/11/2026 na API e no JavaScript do site; os nomes antigos `PRICE_ASC`, `PRICE_DESC`, `NAME_ASC` e `NAME_DESC` dão 400)
 
 ```graphql
 query {
@@ -199,10 +199,10 @@ children: [Department!]
 
 ```
 RELEVANCE
-PRICE_ASC
-PRICE_DESC
-NAME_ASC
-NAME_DESC
+LOWER_PRICE
+HIGHER_PRICE
+ALPHABETICAL_ASC
+ALPHABETICAL_DESC
 ```
 
 ---
@@ -242,7 +242,7 @@ curl -X POST "https://fed-gateway.mercafacil.com/graphql" \
 curl -X POST "https://fed-gateway.mercafacil.com/graphql" \
   -H "Content-Type: application/json" \
   -H "x-custom-origin: brasao.com.br" \
-  -d '{"query":"query { ecommerceProducts(storeId: \"1\", page: 1, pageSize: 10, departmentId: \"42\", sortBy: PRICE_ASC) { products { name price } } }"}'
+  -d '{"query":"query { ecommerceProducts(storeId: \"1\", page: 1, pageSize: 10, departmentId: \"42\", sortBy: LOWER_PRICE) { products { name price } } }"}'
 ```
 
 ---

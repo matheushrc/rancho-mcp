@@ -31,7 +31,7 @@ mcp = MCPServer(name="rancho")
 
 type Supermarket = Literal["brasao"]
 type BrasaoSortBy = Literal[
-    "RELEVANCE", "PRICE_ASC", "PRICE_DESC", "NAME_ASC", "NAME_DESC"
+    "RELEVANCE", "LOWER_PRICE", "HIGHER_PRICE", "ALPHABETICAL_ASC", "ALPHABETICAL_DESC"
 ]
 
 
@@ -159,7 +159,8 @@ async def search_products(
             brasao_store_id: Store ID (default "1" = Brasão Avenida).
             brasao_page: Page number (default 1).
             brasao_page_size: Results per page, max 50 (default 20).
-            brasao_sort_by: RELEVANCE | PRICE_ASC | PRICE_DESC | NAME_ASC | NAME_DESC.
+            brasao_sort_by: RELEVANCE | LOWER_PRICE | HIGHER_PRICE |
+                ALPHABETICAL_ASC | ALPHABETICAL_DESC.
             brasao_department_id: Restrict to a department.
             brasao_min_price / brasao_max_price: Price range filter.
     """

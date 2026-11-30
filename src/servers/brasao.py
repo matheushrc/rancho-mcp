@@ -21,7 +21,9 @@ HEADERS = {
     "x-custom-origin": "brasao.com.br",
 }
 
-type SortBy = Literal["RELEVANCE", "PRICE_ASC", "PRICE_DESC", "NAME_ASC", "NAME_DESC"]
+type SortBy = Literal[
+    "RELEVANCE", "LOWER_PRICE", "HIGHER_PRICE", "ALPHABETICAL_ASC", "ALPHABETICAL_DESC"
+]
 
 STORES = {
     "avenida": "1",
@@ -126,7 +128,8 @@ async def search_products(
                   Use list_stores() to find other store IDs.
         page: Page number for pagination. Defaults to 1.
         page_size: Number of results per page (max 50). Defaults to 20.
-        sort_by: Sort order — RELEVANCE, PRICE_ASC, PRICE_DESC, NAME_ASC, NAME_DESC.
+        sort_by: Sort order — RELEVANCE, LOWER_PRICE, HIGHER_PRICE,
+            ALPHABETICAL_ASC, ALPHABETICAL_DESC.
         department_id: Optional department ID to restrict the search.
         min_price: Optional minimum price filter.
         max_price: Optional maximum price filter.
