@@ -15,6 +15,7 @@ Cada fato mora num só doc dono; os outros só apontam com link para ele.
 | API GraphQL do Brasão, um arquivo por assunto (índice no README) | `docs/apis/brasao/` |
 | Este padrão | `docs/PADRAO-DOCS.md` |
 | Índice dos `.md` versionados, gerado por `scripts/docs_sumario.py` | `docs/SUMARIO.md` |
+| App Android do Brasão: APKs e scripts que leem o app | `apps/brasao-android/README.md` |
 | Uso do projeto | `README.md` |
 | Regras para agentes | `CLAUDE.md` |
 | Prompt do agente de compras | `prompts/system.prompt.md` e `.github/agents/mercado.agent.md` |

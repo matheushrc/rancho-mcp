@@ -206,3 +206,4 @@ pip-selfcheck.json
 tests/
 cookies.json
 .playwright-mcp/
+apps/brasao-android/apk/
