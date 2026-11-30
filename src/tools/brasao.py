@@ -82,6 +82,7 @@ async def search_products(
 
 async def list_departments() -> list[dict]:
     """Lists all product departments of the store.
+
     Returns:
         List of departments with id, name, slug, and children sub-departments.
     """
@@ -90,6 +91,7 @@ async def list_departments() -> list[dict]:
 
 async def get_cart(ctx: Context) -> Cart:
     """Retrieves the current shopping cart of the logged-in account.
+
     Returns:
         Cart object with items, subtotal, and total.
     """
@@ -356,6 +358,7 @@ async def set_delivery(
 
 async def list_payment_methods(ctx: Context) -> PaymentMethods:
     """Lists the payment methods of the store.
+
     Returns:
         offline methods (paid on delivery or pick-up: id, name, accepts_change), the online
         ones (not supported by set_payment) and the number of saved cards (their data is not
@@ -410,6 +413,7 @@ async def get_checkout_summary(ctx: Context) -> CheckoutSummary:
     """Summarizes the cart for checkout: what create_order would send.
 
     Show it to the user and ask for confirmation before create_order().
+
     Returns:
         delivery_type, address, scheduled date and window (scheduled_start/end, as saved in the
         cart, which can differ from the schedule label), receiver, payment method and
