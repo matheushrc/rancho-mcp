@@ -16,12 +16,15 @@ Gerado por `scripts/docs_sumario.py`; não edite à mão. Leia o trecho com Read
 
 ## docs/ARCHITECTURE.md — Arquitetura
 
-- `1-75` Arquitetura
+- `1-135` Arquitetura
   - `8-24` Servidores
-  - `26-45` Suporte por mercado no `rancho`
-  - `47-59` Camadas
-  - `61-67` Integração com cada mercado
-  - `69-75` Modelos
+  - `26-59` Tools e suporte por mercado
+  - `61-78` Transporte
+  - `80-93` Autenticação
+  - `95-103` Erros
+  - `105-117` Camadas
+  - `119-125` Integração com cada mercado
+  - `127-135` Modelos
 
 ## docs/KNOWN_PROBLEMS.md — Problemas conhecidos
 
@@ -46,8 +49,8 @@ Gerado por `scripts/docs_sumario.py`; não edite à mão. Leia o trecho com Read
 
 ## docs/apis/brasao/auth.md — Brasão: autenticação
 
-- `1-53` Brasão: autenticação
-  - `11-53` login (mutation)
+- `1-58` Brasão: autenticação
+  - `16-58` login (mutation)
 
 ## docs/apis/brasao/carrinho.md — Brasão: carrinho
 

@@ -1,10 +1,15 @@
 # Brasão: autenticação
 
 Login com CPF e senha. O `accessToken` devolvido vai nas outras operações autenticadas como
-`Authorization: Bearer <token>`. É a mutation da tool `login`, com o texto em
-`src/queries/brasao.py` (`BrasaoQueries.LOGIN`).
+`Authorization: Bearer <token>`. O texto da mutation está em `src/queries/brasao.py`
+(`BrasaoQueries.LOGIN`); o servidor a executa na sessão do Brasão (ver
+[ARCHITECTURE.md](../../ARCHITECTURE.md#autenticação)).
 
 > Validação de 29/11/2026 (fonte: consulta autenticada): `login` executado, devolve o `accessToken`.
+
+O `accessToken` é um JWT com `exp` 24 h depois do `iat`. A resposta do `login` traz só
+`accessToken` e `consumer`, sem `refreshToken`: não há renovação, e o token novo vem de um novo
+login (fonte: consulta autenticada, 30/11/2026).
 
 ---
 

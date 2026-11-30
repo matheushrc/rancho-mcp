@@ -32,9 +32,11 @@ vantajosa quando houver.
 """
 
 _CARRINHO = """\
-Carrinho:
+Carrinho e listas:
 - `add_to_cart` e `set_item_remark` mexem no carrinho real: peça confirmação ao usuário antes de \
 chamá-las. Estas tools não enviam o pedido.
+- `create_shopping_list`, `add_to_shopping_list` e `remove_from_shopping_list` mexem nas listas \
+reais da conta: peça confirmação ao usuário antes de chamá-las, como no carrinho.
 """
 
 BRASAO_INSTRUCTIONS = _BUSCA.format(comparacao="") + "\n" + _RESPOSTA + "\n" + _CARRINHO

@@ -49,3 +49,70 @@ class Cart(BaseModel):
     total: float | None = Field(None, description="Cart total")
     quantity_of_items: int | None = Field(None, description="Total number of items")
     items: list[CartItem] = Field(default_factory=list, description="Cart items")
+
+
+class OrderSummary(BaseModel):
+    id: str = Field(
+        ..., description="Order ID; pass it to get_order for the full item list"
+    )
+    status: str = Field(..., description="Order status (e.g. DELIVERED, CANCELED)")
+    created_date: str | None = Field(
+        None, description="When the order was placed (ISO 8601)"
+    )
+    scheduled_date: str | None = Field(
+        None, description="Delivery or pick-up date (ISO 8601)"
+    )
+    delivery_type: str | None = Field(None, description="DELIVERY or PICK_UP")
+    store_name: str | None = Field(None, description="Store the order was placed in")
+    quantity_items: float | None = Field(
+        None, description="Sum of the item quantities, not the number of distinct items"
+    )
+    total: float | None = Field(None, description="Order total")
+
+
+class OrderPage(BaseModel):
+    page: int = Field(..., description="Current page")
+    pages: int = Field(..., description="Total number of pages")
+    orders: list[OrderSummary] = Field(
+        default_factory=list, description="Orders, newest first"
+    )
+
+
+class OrderItem(BaseModel):
+    name: str = Field(..., description="Product name at the time of the order")
+    quantity: float = Field(..., description="Quantity (kg for weighed products)")
+    price: float | None = Field(None, description="Unit price at the time of the order")
+    product_id: str | None = Field(
+        None, description="Product ID (not the modelId used by shopping lists)"
+    )
+
+
+class OrderDetail(OrderSummary):
+    shipping_cost: float | None = Field(None, description="Shipping cost")
+    scheduled_start: str | None = Field(None, description="Start of the time window")
+    scheduled_end: str | None = Field(None, description="End of the time window")
+    remarks: str | None = Field(None, description="Order remarks")
+    items: list[OrderItem] = Field(
+        default_factory=list, description="All items of the order"
+    )
+
+
+class ShoppingList(BaseModel):
+    id: str = Field(..., description="Shopping list ID")
+    name: str = Field(..., description="Shopping list name")
+    item_count: int | None = Field(None, description="Number of items in the list")
+
+
+class ShoppingListItem(BaseModel):
+    model_id: str = Field(..., description="Model ID, the key of list items")
+    checked: bool = Field(..., description="Whether the item is checked off")
+    product: BrasaoProduct | None = Field(
+        None, description="Product in the requested store; null when unavailable there"
+    )
+
+
+class ShoppingListPage(BaseModel):
+    records: int = Field(..., description="Total number of items in the list")
+    items: list[ShoppingListItem] = Field(
+        default_factory=list, description="Items of this page"
+    )

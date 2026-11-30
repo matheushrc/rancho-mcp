@@ -3,7 +3,9 @@
 O texto das operações fica em `BrasaoQueries` (src/queries/brasao.py). Este módulo envia as
 requisições, trata os erros GraphQL e converte as respostas nos modelos de `src/models/`.
 
-- As operações de carrinho recebem o `token` do `login`, enviado como `Authorization: Bearer`.
+- As operações autenticadas (carrinho, pedidos e listas) recebem o `token` do `login`, enviado
+  como `Authorization: Bearer`. Quem chama obtém e renova o token (ver `src/tools/session.py`);
+  uma resposta de token recusado (`UNAUTHENTICATED` ou `invalid_token`) vira `AuthenticationError`.
 - `CreateCartOrder` não está aqui de propósito: ela envia o pedido de verdade (ver CLAUDE.md).
 """
 
@@ -16,7 +18,18 @@ from typing import Literal
 import httpx
 from mcp.server.mcpserver.utilities.logging import get_logger
 
-from src.models.brasao import BrasaoProduct, Cart, CartItem
+from src.models.brasao import (
+    BrasaoProduct,
+    Cart,
+    CartItem,
+    OrderDetail,
+    OrderItem,
+    OrderPage,
+    OrderSummary,
+    ShoppingList,
+    ShoppingListItem,
+    ShoppingListPage,
+)
 from src.queries.brasao import BrasaoQueries
 
 logger = get_logger(__name__)
@@ -95,6 +108,10 @@ UNIT_WORDS = frozenset(
 )  # fmt: skip
 
 
+class AuthenticationError(ValueError):
+    """A API recusou o token (ausente, inválido ou expirado)."""
+
+
 async def _graphql(
     query: str, variables: dict | None = None, token: str | None = None
 ) -> dict:
@@ -113,9 +130,18 @@ async def _graphql(
     return response.json()
 
 
+def _is_auth_error(error: dict) -> bool:
+    """`UNAUTHENTICATED` (sem token ou token recusado) ou `invalid_token` (assinatura inválida)."""
+    code = str((error.get("extensions") or {}).get("code", "")).lower()
+    return code == "unauthenticated" or "token" in code
+
+
 def _raise_on_errors(data: dict, operation: str, prefix: str = "GraphQL error") -> None:
     errors = data.get("errors")
     if errors:
+        if any(_is_auth_error(e) for e in errors):
+            # Sem registrar o conteúdo: a resposta pode trazer rastros da requisição
+            raise AuthenticationError(f"{prefix}: the access token was rejected")
         logger.error(f"{operation} error: {errors}")
         raise ValueError(f"{prefix}: {errors[0].get('message', 'Unknown error')}")
 
@@ -350,6 +376,7 @@ async def list_departments(store_id: str = "1") -> list[dict]:
 async def get_cart(store_id: str, token: str) -> Cart:
     """Carrinho do usuário autenticado na loja."""
     data = await _graphql(BrasaoQueries.CART, {"storeId": store_id}, token=token)
+    _raise_on_errors(data, "get_cart")
     return _parse_cart(data.get("data", {}).get("cart", {}) or {})
 
 
@@ -402,3 +429,148 @@ async def login(username: str, password: str) -> dict:
     if errors:
         raise ValueError(f"Login failed: {errors[0].get('message', 'Unknown error')}")
     return data.get("data", {}).get("login", {})
+
+
+def _parse_order_summary(raw: dict) -> dict:
+    store = raw.get("store") or {}
+    return {
+        "id": str(raw["id"]),
+        "status": raw["orderStatus"],
+        "created_date": raw.get("createdDate"),
+        "scheduled_date": raw.get("scheduledDate"),
+        "delivery_type": raw.get("deliveryType"),
+        "store_name": store.get("name"),
+        "quantity_items": raw.get("quantityItems"),
+        "total": raw.get("orderTotalValue"),
+    }
+
+
+async def list_orders(token: str, page: int = 1, page_size: int = 10) -> OrderPage:
+    """Página do histórico de pedidos, do mais novo ao mais antigo, sem os itens."""
+    variables = {"page": page, "pageSize": page_size}
+    data = await _graphql(BrasaoQueries.ORDERS, variables, token=token)
+    _raise_on_errors(data, "list_orders")
+    result = data.get("data", {}).get("orders") or {}
+    orders = [
+        OrderSummary(**_parse_order_summary(o)) for o in result.get("results", [])
+    ]
+    logger.info(f"list_orders: page {page}, {len(orders)} orders")
+    return OrderPage(
+        page=result.get("page", page), pages=result.get("pages", 0), orders=orders
+    )
+
+
+async def get_order(order_id: str, token: str) -> OrderDetail:
+    """Pedido com todos os itens."""
+    data = await _graphql(
+        BrasaoQueries.ORDER_DETAILS, {"orderId": order_id}, token=token
+    )
+    _raise_on_errors(data, "get_order")
+    raw = data.get("data", {}).get("order")
+    if not raw:
+        raise ValueError(f"Order '{order_id}' not found")
+    items = [
+        OrderItem(
+            name=i["name"],
+            quantity=i["quantity"],
+            price=i.get("price"),
+            product_id=str(i["product"]["id"]) if i.get("product") else None,
+        )
+        for i in raw.get("orderItems", [])
+    ]
+    logger.info(f"get_order: order {order_id}, {len(items)} items")
+    return OrderDetail(
+        **_parse_order_summary(raw),
+        shipping_cost=raw.get("shippingCost"),
+        scheduled_start=raw.get("initialScheduledTime"),
+        scheduled_end=raw.get("finalScheduledTime"),
+        remarks=raw.get("remarks"),
+        items=items,
+    )
+
+
+async def list_shopping_lists(token: str) -> list[ShoppingList]:
+    """Listas de compras da conta, com a contagem de itens."""
+    data = await _graphql(BrasaoQueries.SHOPPING_LISTS, token=token)
+    _raise_on_errors(data, "list_shopping_lists")
+    lists = [
+        ShoppingList(
+            id=str(s["id"]), name=s["name"], item_count=len(s.get("items") or [])
+        )
+        for s in data.get("data", {}).get("shoppingLists") or []
+    ]
+    logger.info(f"list_shopping_lists: {len(lists)} lists")
+    return lists
+
+
+async def get_shopping_list(
+    shopping_list_id: str,
+    token: str,
+    store_id: str = "1",
+    page: int = 1,
+    page_size: int = 50,
+) -> ShoppingListPage:
+    """Itens de uma lista, com o produto na loja `store_id`."""
+    variables = {
+        "shoppingListId": shopping_list_id,
+        "storeId": store_id,
+        "page": page,
+        "pageSize": page_size,
+    }
+    data = await _graphql(BrasaoQueries.SHOPPING_LIST_DETAILS, variables, token=token)
+    _raise_on_errors(data, "get_shopping_list")
+    result = data.get("data", {}).get("shoppingListItems") or {}
+    store_slug = await _store_slug(store_id)
+    items = [
+        ShoppingListItem(
+            model_id=str(i["modelId"]),
+            checked=bool(i.get("checked")),
+            product=_parse_product(i["product"], store_slug)
+            if i.get("product")
+            else None,
+        )
+        for i in result.get("items", [])
+    ]
+    logger.info(f"get_shopping_list: list {shopping_list_id}, {len(items)} items")
+    return ShoppingListPage(records=result.get("records", len(items)), items=items)
+
+
+async def create_shopping_list(name: str, token: str) -> ShoppingList:
+    """Cria uma lista de compras vazia."""
+    data = await _graphql(
+        BrasaoQueries.CREATE_SHOPPING_LIST, {"name": name}, token=token
+    )
+    _raise_on_errors(data, "create_shopping_list")
+    created = data.get("data", {}).get("createShoppingList") or {}
+    logger.info(f"create_shopping_list: list {created.get('id')} created")
+    return ShoppingList(id=str(created["id"]), name=created["name"], item_count=0)
+
+
+async def add_item_to_shopping_list(
+    shopping_list_id: str, model_id: str, token: str
+) -> str:
+    """Inclui o produto (pelo `modelId`) só na lista indicada; devolve o `success` da API."""
+    variables = {"modelId": model_id, "shoppingListIds": [shopping_list_id]}
+    data = await _graphql(
+        BrasaoQueries.SYNC_ITEM_TO_SHOPPING_LISTS, variables, token=token
+    )
+    _raise_on_errors(data, "add_to_shopping_list")
+    logger.info(
+        f"add_to_shopping_list: model {model_id} added to list {shopping_list_id}"
+    )
+    return data.get("data", {}).get("syncItemToShoppingLists", {}).get("success", "")
+
+
+async def remove_item_from_shopping_list(
+    shopping_list_id: str, model_id: str, token: str
+) -> str:
+    """Tira o produto (pelo `modelId`) da lista indicada; devolve o `success` da API."""
+    variables = {"shoppingListId": shopping_list_id, "modelIds": [model_id]}
+    data = await _graphql(
+        BrasaoQueries.DELETE_SHOPPING_LIST_ITEMS, variables, token=token
+    )
+    _raise_on_errors(data, "remove_from_shopping_list")
+    logger.info(
+        f"remove_from_shopping_list: model {model_id} removed from list {shopping_list_id}"
+    )
+    return data.get("data", {}).get("deleteShoppingListItems", {}).get("success", "")

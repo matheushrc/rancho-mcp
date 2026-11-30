@@ -26,7 +26,7 @@ Devolve um pedido pelo ID, com todos os `orderItems` (fonte: consulta autenticad
 
 **Argumentos:** `order(id: ID!)`.
 
-Cada item traz `name`, `quantity` e `product { id }`. Esse `product.id` é aceito por [`ecommerceProduct(id:)`](catalogo.md#ecommerceproduct), que devolve o produto com o `modelId` (fonte: consulta autenticada, 29/11/2026). Um produto que saiu do catálogo não resolve em `ecommerceProduct` (ver [catalogo.md](catalogo.md#ecommerceproduct)).
+Cada item traz `name`, `quantity` e `product { id }`. Nos itens vendidos por kg o `quantity` vem fracionado (por exemplo, "Alho Solto Nacional Kg" com 0.3 e "Pepino Japonês Kg" com 0.6; fonte: consulta autenticada, 29/11/2026). Esse `product.id` é aceito por [`ecommerceProduct(id:)`](catalogo.md#ecommerceproduct), que devolve o produto com o `modelId` (fonte: consulta autenticada, 29/11/2026). Um produto que saiu do catálogo não resolve em `ecommerceProduct` (ver [catalogo.md](catalogo.md#ecommerceproduct)).
 
 ---
 

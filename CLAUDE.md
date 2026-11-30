@@ -6,9 +6,10 @@ tools com o parâmetro `supermarket` (hoje só o Brasão).
 ## Comandos de desenvolvimento
 
 - Ambiente: `uv sync` (Python 3.15, fixado em `.python-version`).
-- Rodar um servidor via stdio: `uv run --directory <raiz do repo> python src/servers/<nome>.py`.
-  Os dois estão registrados no escopo de usuário do Claude Code com esse comando; confira com
-  `claude mcp list`.
+- Rodar um servidor via stdio (padrão): `uv run --directory <raiz do repo> python src/servers/<nome>.py`.
+  Via HTTP local: acrescente `--transport http` (porta padrão 8765 no `brasao` e 8766 no `rancho`,
+  endpoint `/mcp`). Opções e variáveis na docstring de `src/servers/runner.py`. Confira o registro
+  no Claude Code com `claude mcp list`.
 - Lint: `uv run ruff check src scripts` e `uv run ruff format src scripts`.
 - Sumário e divisores dos docs (`scripts/docs_sumario.py`): ver "Como incluir ou alterar algo" no
   `docs/PADRAO-DOCS.md`.
@@ -22,9 +23,11 @@ respostas, logs ou mensagens de erro.
 ## Regras de arquitetura
 
 - `src/servers/`: um arquivo por servidor (`brasao.py`, `rancho.py`), que só cria o `MCPServer` e
-  registra a lista de tools dele (`BRASAO_TOOLS`, `RANCHO_TOOLS` de `src/tools/__init__.py`).
+  registra a lista de tools dele (`BRASAO_TOOLS`, `RANCHO_TOOLS` de `src/tools/__init__.py`), e o
+  `runner.py`, que escolhe o transporte (stdio ou HTTP) pela linha de comando ou pelo ambiente.
 - `src/tools/`: as tools de cada servidor (`brasao.py`, `rancho.py`) e os helpers comuns
-  (`base.py`). As tools do `rancho.py` roteiam pelo parâmetro `supermarket`; para incluir um
+  (`base.py`; `session.py`, com o login do Brasão pelo `.env`, guardado no `lifespan` e lido pelo
+  parâmetro `ctx: Context`, que fica fora do schema). As tools do `rancho.py` roteiam pelo parâmetro `supermarket`; para incluir um
   mercado, siga a docstring do topo dele. Mudar assinatura ou docstring de tool muda o contrato
   com o modelo.
 - `src/repositories/`: acesso à API de cada mercado (requisição, erros e conversão nos modelos),
@@ -35,11 +38,16 @@ respostas, logs ou mensagens de erro.
 - O SDK é o `mcp` 2.x: `MCPServer` de `mcp.server.mcpserver` e logging de
   `mcp.server.mcpserver.utilities.logging`. Não use `mcp.server.fastmcp`, que não existe mais no
   2.x.
-- O transporte é stdio: o stdout é o canal JSON-RPC. Nada de `print` nos servidores; log vai para
-  stderr pelo `get_logger`.
-- Exceção levantada numa tool vira, pelo próprio SDK, um resultado de erro com a mensagem para o
-  modelo. Não monte stacktrace no texto da resposta nem coloque credencial na mensagem de erro.
-- O `login` recebe usuário e senha como parâmetro da tool: não registre esses valores em log.
+- No stdio, o stdout é o canal JSON-RPC. Nada de `print` nos servidores; log vai para stderr pelo
+  `get_logger`.
+- O HTTP escuta em `127.0.0.1` por padrão e não tem autenticação própria: não publique a porta
+  fora do loopback nem desligue a proteção contra DNS rebinding (`transport_security`).
+- No SDK 2.x, só `ToolError` (de `mcp.server.mcpserver.exceptions`) levantado na tool leva a
+  mensagem ao modelo; outra exceção chega como "Error executing tool <nome>", sem o texto. Para um
+  erro que o modelo precisa ler, levante `ToolError`. Não monte stacktrace no texto da resposta nem
+  coloque credencial na mensagem de erro.
+- O login usa `BRASAO_CPF` e `BRASAO_PASS` do ambiente ou do `.env`; nenhuma tool recebe
+  credencial ou token. Não registre esses valores em log.
 - `CreateCartOrder` envia o pedido de verdade ao supermercado, e `CancelOrder` não cancela com o
   usuário cliente: um pedido enviado não tem volta pela API. Nunca execute `CreateCartOrder`, nem
   para testar: o autor já a validou e ela funciona. Não conte com `CancelOrder` para desfazer nada.
