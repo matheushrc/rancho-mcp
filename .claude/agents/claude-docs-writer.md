@@ -28,5 +28,8 @@ histórico do git, mesmo que o prompt peça: o controlador commita.
 - Escreva o estado atual, no presente: como as coisas são, não como eram. Nada de "antes",
   "agora", "passou a", "deixou de", "não mais", "foi trocado por" nem de registro do que
   mudou; o histórico fica no git.
+- Registre só o que serve a quem vai usar o fato: como o sistema se comporta e a fonte. Detalhes
+  de como a verificação foi feita (dado de teste criado e apagado, script, ordem dos passos)
+  ficam fora.
 - Na correção de achados, mude só os trechos apontados; não reescreva o resto.
 - Ao terminar, liste os arquivos e seções alterados e os fatos que ficaram como inferência.

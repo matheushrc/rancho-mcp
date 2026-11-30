@@ -27,6 +27,8 @@ histórico do git, mesmo que o prompt peça: o controlador commita.
   lugar.
 - Reprove texto que conta como algo era ou o que mudou ("antes", "agora", "passou a",
   "deixou de", "não mais", "foi trocado por"): o doc diz só como as coisas são.
+- Aponte detalhe de como a verificação foi feita (dado de teste criado e apagado, script, ordem
+  dos passos) que não muda como o leitor usa o fato.
 - Aponte qualquer credencial, token, CPF, cookie ou ID de sessão no diff.
 - Na re-revisão, diga se cada achado anterior foi resolvido e aponte os problemas novos das
   correções.
