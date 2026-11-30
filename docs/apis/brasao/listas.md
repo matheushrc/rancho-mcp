@@ -2,7 +2,7 @@
 
 Listas de compras do consumidor. Só existem no app: o site não tem a tela (só os textos, num arquivo de tradução compartilhado) e URLs como `/avenida/listas` caem na rota de departamento (fonte: repositório, 29/11/2026). Exigem token. O texto das operações está em [operacoes-app.graphql](operacoes-app.graphql), pelo nome do app.
 
-> Validação de 29/11/2026 (fonte: consulta): as 9 operações, com o texto do app e sem token, devolvem `UNAUTHENTICATED` (forma válida), inclusive com `ShoppingListItemInput` `{modelId, checked}`. A coluna "Autenticada" vem de consulta autenticada com o login do autor, na mesma data.
+> Validação de 29/11/2026 (fonte: consulta): as 9 operações, com o texto do app e sem token, devolvem `UNAUTHENTICATED` (forma válida), inclusive com `ShoppingListItemInput` `{modelId, checked}`. A coluna "Autenticada" vem de consulta autenticada, na mesma data.
 
 ## Operações
 
@@ -10,9 +10,9 @@ Listas de compras do consumidor. Só existem no app: o site não tem a tela (só
 | --- | --- | --- | --- |
 | `ShoppingLists` | `shoppingLists` | `id name items{checked modelId}`; também `consumerId createdAt updatedAt` (aceitos pelo gateway sem token; fonte: consulta, 29/11/2026) | sim: devolve as listas do app |
 | `ShoppingListDetails` | `shoppingListItems(id: String!, storeId: String!, page: Float!, pageSize: Float!)` | `records`, `items{checked modelId product{...MinProductFragment}}` | sim: produtos com nome, preço e estoque; `priceWithDiscount` vem `0` (não `null`) em alguns sem desconto |
-| `CreateShoppingList` | `createShoppingList(name: String!)` | `id name` | sim: criou "sal". Regra do app: exige 3 ou mais caracteres e recusa nome repetido; a API aceitou "sal"; repetido não testado |
+| `CreateShoppingList` | `createShoppingList(name: String!)` | `id name` | sim: a API aceita nome de 3 caracteres. Regra do app: exige 3 ou mais caracteres e recusa nome repetido; repetido não testado |
 | `UpdateShoppingList` | `updateShoppingList(id: String!, name: String!)` | `message` | não executada |
-| `UpdateShoppingListItems` | `updateShoppingListItems(shoppingListId: String!, items: [ShoppingListItemInput!]!)` | lista completa | sim (lista temporária, já apagada): só atualiza o `checked` dos itens que já estão na lista; item não enviado fica como está, item novo é ignorado, `items: []` não muda nada; a resposta traz a lista inteira. Para adicionar use `SyncItemToShoppingLists`; para remover, `DeleteShoppingListItems` (não executada) |
+| `UpdateShoppingListItems` | `updateShoppingListItems(shoppingListId: String!, items: [ShoppingListItemInput!]!)` | lista completa | sim: só atualiza o `checked` dos itens que já estão na lista; item não enviado fica como está, item novo é ignorado, `items: []` não muda nada; a resposta traz a lista inteira. Para adicionar use `SyncItemToShoppingLists`; para remover, `DeleteShoppingListItems` (não executada) |
 | `SyncItemToShoppingLists` | `syncItemToShoppingLists(modelId: String!, modelIds: [String!], shoppingListIds: [String!]!)` | `success` | sim: `success: "synced"` (string); item aparece desmarcado. `modelIds` e remoção das listas omitidas não testados |
 | `DeleteShoppingListItems` | `deleteShoppingListItems(shoppingListId: String!, modelIds: [String!])` | `success` | não executada |
 | `DeleteShoppingList` | `deleteShoppingList(id: String!)` | `success` | sim: `success: "deleted"`, a lista some |

@@ -4,7 +4,7 @@ Login com CPF e senha. O `accessToken` devolvido vai nas outras operações aute
 `Authorization: Bearer <token>`. É a mutation da tool `login`, com o texto em
 `src/queries/brasao.py` (`BrasaoQueries.LOGIN`).
 
-> Validação de 29/11/2026 (fonte: consulta autenticada): `login` executado com a credencial do autor, devolve o `accessToken`.
+> Validação de 29/11/2026 (fonte: consulta autenticada): `login` executado, devolve o `accessToken`.
 
 ## login (mutation)
 

@@ -150,7 +150,7 @@ O app usa `ecommerceProduct(id: ID!)`. Serve para resolver o `modelId` dos itens
 
 ## Tipos
 
-Nomes reais pelo `__typename` (fonte: consulta, 29/11/2026). As listas de campos são parciais: o app usa também `departmentId`, `departmentSlug` e `description` em `EcommerceProduct`. `wholesale` vem como lista de `WholesalePrice` (`[]` sem atacado) e `children` de `StoreDepartment` é `[ChildDepartment!]` (fonte: consulta, 29/11/2026, loja 1).
+Nomes reais pelo `__typename` (fonte: consulta, 29/11/2026). As listas de campos são parciais: o app usa também `departmentId`, `departmentSlug` e `description` em `EcommerceProduct`. `wholesale` vem como lista de `WholesalePrice` (`[]` sem atacado) e `children` de `StoreDepartment` é `[ChildDepartment!]` (fonte: consulta, 29/11/2026).
 
 ### Store
 

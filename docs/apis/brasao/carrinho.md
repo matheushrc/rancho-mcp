@@ -12,7 +12,7 @@ Operações capturadas no navegador durante uma navegação autenticada. Exigem 
 
 Adiciona ou atualiza um item no carrinho. Esta é a mutation real usada pelo site.
 
-> Validação de 29/11/2026 (fonte: consulta autenticada, loja 1): `quantity` é a quantidade final
+> Validação de 29/11/2026 (fonte: consulta autenticada): `quantity` é a quantidade final
 > do item e substitui a atual (item com 1, enviado `quantity: 2`, ficou com 2). `quantity: 0`
 > remove o item: a resposta traz `cartItem: null`, sem erro, e o item some de `cartItems`.
 
