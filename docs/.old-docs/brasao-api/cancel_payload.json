@@ -1,7 +1,0 @@
-{
-  "operationName": "CancelOrder",
-  "query": "mutation CancelOrder($orderId: ID!) { cancelOrder(orderId: $orderId) { message __typename } }",
-  "variables": {
-    "orderId": "<order-id>"
-  }
-}

@@ -23,7 +23,6 @@ PASTA_GRAPHQL = "docs/"
 SEM_TITULO = "(sem título)"
 
 FORA_DO_ESCOPO: tuple[str, ...] = (
-    "docs/.old-docs/**",
     "CLAUDE.md",
     ".claude/**",
     # Prompts lidos pelo agente de compras: um divisor mudaria o texto deles.

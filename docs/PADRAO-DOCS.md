@@ -20,9 +20,6 @@ Cada fato mora num só doc dono; os outros só apontam com link para ele.
 | Regras para agentes | `CLAUDE.md` |
 | Prompt do agente de compras | `prompts/system.prompt.md` e `.github/agents/mercado.agent.md` |
 
-- `docs/.old-docs/`: histórico arquivado (`brasao-api/`, a exploração da API do Brasão);
-  só recebe caminhos corrigidos.
-
 ---
 
 ## Estrutura de um arquivo
@@ -34,9 +31,9 @@ Cada fato mora num só doc dono; os outros só apontam com link para ele.
 - Sem a linha em branco, o `---` transforma o texto anterior num título `##` (título setext).
 - `---` na linha 1 vira frontmatter YAML: o divisor nunca vem antes do H1.
 - Um tema por seção.
-- Ficam fora dos divisores, e no sumário aparecem só com o título: `docs/.old-docs/**`,
-  `CLAUDE.md`, `.claude/**`, `prompts/**` e `.github/**` (os dois últimos são prompts lidos pelo
-  agente de compras). O `docs/SUMARIO.md`, gerado, também fica fora. Os `.md` de `docs/apis/**`
+- Ficam fora dos divisores, e no sumário aparecem só com o título: `CLAUDE.md`,
+  `.claude/**`, `prompts/**` e `.github/**` (os dois últimos são prompts lidos pelo agente de
+  compras). O `docs/SUMARIO.md`, gerado, também fica fora. Os `.md` de `docs/apis/**`
   seguem a regra.
 - Os comandos que corrigem e conferem os divisores estão em "Como incluir ou alterar algo".
 

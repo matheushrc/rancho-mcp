@@ -44,6 +44,6 @@ mutation CancelOrder($orderId: ID!) {
 }
 ```
 
-> **Erro** (inferência; fonte: repositório, primeira exploração arquivada da API, 29/11/2026): a mutation pode devolver "order not is cancelable".
+> **Erro** (inferência; fonte: repositório (histórico do git), primeira exploração da API, 29/11/2026): a mutation pode devolver "order not is cancelable".
 
 ---

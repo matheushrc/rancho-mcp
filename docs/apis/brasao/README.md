@@ -15,9 +15,8 @@ mora num só arquivo.
 | [fluxo-compra.md](fluxo-compra.md) | ordem das operações de uma compra | — |
 | [operacoes-app.graphql](operacoes-app.graphql) | operações e fragments do app, texto extraído | — |
 
-As operações supostas da primeira exploração (`addItemToCart`, `deliverySlots`, `createOrder` e
-outras) não existem na API e estão arquivadas em
-[.old-docs/brasao-api/operacoes-supostas.md](../../.old-docs/brasao-api/operacoes-supostas.md).
+As operações supostas na primeira exploração da API (`addItemToCart`, `deliverySlots`, `createOrder` e
+outras) não existem (fonte: consulta, 29/11/2026).
 
 ---
 
