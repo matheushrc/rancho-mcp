@@ -4,8 +4,10 @@
 
 Gerado por `scripts/docs_sumario.py`; não edite à mão. Leia o trecho com Read (offset/limit).
 
-## README.md — (sem título)
+## README.md — rancho-mcp
 
+- `1-36` rancho-mcp
+  - `8-36` Uso em container
 
 ## apps/brasao-android/README.md — App Android do Brasão
 

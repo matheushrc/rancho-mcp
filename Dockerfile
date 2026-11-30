@@ -3,7 +3,8 @@
 # O serviço escolhe o servidor pelo `command`; as credenciais vêm do ambiente em tempo de
 # execução, nunca da imagem.
 
-FROM ghcr.io/astral-sh/uv:0.13.7-python3.15-trixie-slim AS builder
+# A tag da Astral só traz a versão menor do Python; o digest fixa o 3.15.2, igual ao runtime
+FROM ghcr.io/astral-sh/uv:0.13.7-python3.15-trixie-slim@sha256:1017e944d8b320412287a572b8221cda45742348d0feb99e500f1f4c4b019206 AS builder
 
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
