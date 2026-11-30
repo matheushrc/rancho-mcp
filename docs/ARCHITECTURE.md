@@ -41,7 +41,7 @@ Para incluir um mercado, siga a docstring do topo de `src/servers/rancho.py`.
 ## Integração com cada mercado
 
 - Brasão: API GraphQL da Mercafacil (`fed-gateway.mercafacil.com/graphql`), documentada em
-  [apis/brasao.md](apis/brasao.md). A tool `login` devolve o `access_token`, e as tools de
+  [apis/brasao/](apis/brasao/README.md). A tool `login` devolve o `access_token`, e as tools de
   carrinho o recebem como parâmetro `token`, enviado como `Authorization: Bearer`.
 
 ---

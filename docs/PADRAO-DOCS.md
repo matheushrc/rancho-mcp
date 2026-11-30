@@ -12,7 +12,7 @@ Cada fato mora num só doc dono; os outros só apontam com link para ele.
 | --- | --- |
 | Servidores, tools por mercado, autenticação e modelos | `docs/ARCHITECTURE.md` |
 | Problemas conhecidos | `docs/KNOWN_PROBLEMS.md` |
-| API GraphQL do Brasão | `docs/apis/brasao.md` |
+| API GraphQL do Brasão, um arquivo por assunto (índice no README) | `docs/apis/brasao/` |
 | Este padrão | `docs/PADRAO-DOCS.md` |
 | Uso do projeto | `README.md` |
 | Regras para agentes | `CLAUDE.md` |
