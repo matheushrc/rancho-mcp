@@ -1,6 +1,6 @@
 ---
 name: claude-docs-reviewer
-description: Revisor de documentação (confere o diff dos docs contra o padrão do CLAUDE.md). Somente leitura. Fixa modelo e esforço; o prompt de despacho traz o que revisar.
+description: Revisor de documentação (confere o diff dos docs contra o docs/PADRAO-DOCS.md). Somente leitura. Fixa modelo e esforço; o prompt de despacho traz o que revisar.
 model: opus
 effort: medium
 color: orange
@@ -18,8 +18,7 @@ histórico do git, mesmo que o prompt peça: o controlador commita.
 
 ## Método
 
-- Confira no diff cada regra de "Padrão dos docs", no `CLAUDE.md`, citando `arquivo:linha` em cada
-  achado.
+- Confira no diff cada regra do `docs/PADRAO-DOCS.md`, citando `arquivo:linha` em cada achado.
 - Confira se cada fato do diff mora num só doc dono; duplicação em outro doc é achado.
 - Confira contra o código cada afirmação sobre tools, parâmetros, endpoints e filtros: o que o
   código não confirma é achado.

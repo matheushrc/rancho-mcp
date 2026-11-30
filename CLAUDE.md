@@ -1,7 +1,7 @@
 # Diretrizes do repositório
 
-Servidores MCP de compras de supermercado: `celeiro` (VIPCommerce, REST), `brasao` (GraphQL) e
-`rancho`, que unifica os dois atrás das mesmas tools.
+Servidores MCP de compras de supermercado: `brasao` (GraphQL) e `rancho`, que expõe as mesmas
+tools com o parâmetro `supermarket` (hoje só o Brasão).
 
 ## Comandos de desenvolvimento
 
@@ -12,23 +12,18 @@ Servidores MCP de compras de supermercado: `celeiro` (VIPCommerce, REST), `brasa
 - Lint: `uv run ruff check src` e `uv run ruff format src`.
 - Para checar se um servidor sobe sem cliente MCP, importe-o e liste as tools:
   `uv run python -c "import asyncio, src.servers.rancho as m; print(asyncio.run(m.mcp.list_tools()))"`.
-- `brasao-api/` é um projeto `uv` separado (exploração da API do Brasão), com `pyproject.toml` e
-  `uv.lock` próprios.
 
-O `.env` tem as credenciais do Celeiro (`VIP_*`) e do Brasão (`BRASAO_CPF`, `BRASAO_PASS`), e o
-`cookies.json` guarda a sessão. Os JSON capturados em `brasao-api/` (`captured_requests.json`,
-`graphql_captured.json`, `*_payload.json`), `.playwright-mcp/` e os scripts de `tests/` têm tokens
-e IDs de sessão no texto. Mantenha-os fora do versionamento e nunca exiba seus valores em
+O `.env` tem as credenciais do Brasão (`BRASAO_CPF`, `BRASAO_PASS`), e `.playwright-mcp/` tem
+tokens e IDs de sessão no texto. Mantenha-os fora do versionamento e nunca exiba seus valores em
 respostas, logs ou mensagens de erro.
 
 ## Regras de arquitetura
 
-- `src/servers/`: um arquivo por servidor (`celeiro.py`, `brasao.py`, `rancho.py`). O `rancho.py`
+- `src/servers/`: um arquivo por servidor (`brasao.py`, `rancho.py`). O `rancho.py`
   roteia cada tool pelo parâmetro `supermarket`; para incluir um mercado, siga a docstring do
   topo dele.
-- `src/models/`: modelos Pydantic dos produtos e do carrinho (`celeiro.py`, `brasao.py`,
-  `produto.py` com os tipos comuns, como `UnitTypes`).
-- `src/utils.py`: cookies de sessão; `src/core/settings.py`: caminhos do projeto.
+- `src/models/`: modelos Pydantic dos produtos e do carrinho (`brasao.py` e
+  `produto.py`, com a base `Produto` e os tipos comuns, como `UnitTypes`).
 - O SDK é o `mcp` 2.x: `MCPServer` de `mcp.server.mcpserver` e logging de
   `mcp.server.mcpserver.utilities.logging`. Não use `mcp.server.fastmcp`, que não existe mais no
   2.x.
@@ -69,7 +64,7 @@ respostas, logs ou mensagens de erro.
 - Nunca exponha nem versione senhas, tokens, chaves, CPF, cookies ou URLs temporárias de sessão.
   Mantenha arquivos temporários e logs de ferramentas fora do versionamento; scripts temporários
   de reprodução ou de conferência ficam em `/tmp`.
-- Escrita de testes. `tests/` hoje só tem scripts exploratórios das APIs, fora do git. Um teste
+- Escrita de testes. `tests/` está fora do git e hoje não tem testes. Um teste
   automatizado novo verifica um comportamento deste projeto que nenhum outro verifica: saída de
   uma tool, parsing de uma resposta da API, erro devolvido ao modelo ou contrato com a API. Antes
   de escrever, procure com `grep` o teste que já passa pelo mesmo caminho. Não escreva:
@@ -86,26 +81,12 @@ respostas, logs ou mensagens de erro.
   afirma algo que os outros não implicam. Na revisão, teste novo que viole esta regra é achado
   Important.
 
-## Padrão dos docs
+## Docs
 
-Docs donos de cada assunto (cada fato mora num só; os outros só apontam com link):
-
-| Assunto | Doc dono |
-| --- | --- |
-| Endpoints e filtros da API do Celeiro (VIPCommerce) | `src/docs/search_filters.md` |
-| API GraphQL do Brasão | `src/docs/brasao_api.md` |
-| Exploração da API do Brasão (scripts de captura) | `brasao-api/README.md` e `brasao-api/API.md` |
-| Uso do projeto e das tools | `README.md` |
-| Regras para agentes | `CLAUDE.md` |
-| Prompt do agente de compras | `prompts/system.prompt.md` e `.github/agents/mercado.agent.md` |
-
-- Um H1 por arquivo; um tema por seção.
-- Data absoluta e fonte por papel (autor, consulta ou repositório), sem nome de pessoa. O que
-  não foi confirmado numa consulta real à API fica marcado como inferência.
-- Informação nova trazida pelo autor entra na voz do doc, como nota ou regra, sem citação literal
-  da conversa, e o doc dono é corrigido no lugar: o texto antigo que ela desmente é reescrito, não
-  acumulado ao lado.
-- Nenhuma credencial, token, CPF, cookie ou ID de sessão nos exemplos: use placeholders.
+- Leia `docs/ARCHITECTURE.md` antes de adicionar ou reorganizar funcionalidades; atualize-o se
+  mudar servidores, tools, suporte por mercado, autenticação ou modelos.
+- Consulte `docs/KNOWN_PROBLEMS.md` antes de concluir que algo está quebrado.
+- Ao escrever ou alterar docs, siga `docs/PADRAO-DOCS.md`; a tabela de docs donos fica lá.
 
 ## Convenções
 

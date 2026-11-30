@@ -27,8 +27,7 @@ altere o índice ou o histórico do git, mesmo que o prompt peça: o controlador
   lado.
 - Questione o esboço recebido em vez de confirmá-lo; aponte o que ele deixa de fora ou erra.
 - Quando faltar evidência, não chute: devolva a pergunta ao autor.
-- Não leia `.env`, `cookies.json`, `.git/` nem o conteúdo dos JSON capturados em `brasao-api/`
-  (`captured_requests.json`, `graphql_captured.json`, `*_payload.json`) e de `.playwright-mcp/`:
-  deles, só os nomes. Eles têm credenciais e tokens de sessão.
+- Não leia `.env`, `cookies.json`, `.git/`, `tests/` nem `.playwright-mcp/`: deles, só os nomes.
+  Eles têm credenciais e tokens de sessão.
 - Não altere nada. Devolva o relatório como texto na resposta (tabela de classificação, duplicações
   e misturas, esboço revisado e perguntas ao autor); quem grava o arquivo é o controlador.
