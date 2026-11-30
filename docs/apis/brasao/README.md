@@ -10,7 +10,7 @@ mora num só arquivo.
 | [auth.md](auth.md) | `login` | não |
 | [carrinho.md](carrinho.md) | `AddOrUpdateCartItem`, `Cart` e `SetCartItemRemarks` | sim |
 | [checkout.md](checkout.md) | entrega, retirada, pagamento, observações e `CreateCartOrder` | sim |
-| [pedidos.md](pedidos.md) | `CancelOrder` | sim |
+| [pedidos.md](pedidos.md) | `CancelOrder`, que não cancela com o usuário cliente | sim |
 | [fluxo-compra.md](fluxo-compra.md) | ordem das operações de uma compra | — |
 
 As operações supostas da primeira exploração (`addItemToCart`, `deliverySlots`, `createOrder` e

@@ -14,7 +14,8 @@ operação ficam no arquivo indicado.
    ([checkout.md](checkout.md)).
 6. Pagamento: `AllPaymentMethods` e `SaveCartOfflinePaymentMethod` ([checkout.md](checkout.md)).
 7. Observação do pedido (opcional): `SaveCartRemarks` ([checkout.md](checkout.md)).
-8. Finalização: `CreateCartOrder`, que cria um pedido real ([checkout.md](checkout.md)).
-9. Cancelamento, se preciso: `CancelOrder` ([pedidos.md](pedidos.md)).
+8. Finalização: `CreateCartOrder`, que envia o pedido de verdade ([checkout.md](checkout.md)).
+
+`CancelOrder` não cancela com o usuário cliente ([pedidos.md](pedidos.md)): o passo 8 não tem volta.
 
 O MCP hoje cobre os passos 1 a 3 (`login`, `add_to_cart`, `set_item_remark` e `get_cart`).

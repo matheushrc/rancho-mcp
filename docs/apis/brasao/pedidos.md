@@ -8,7 +8,9 @@ Operações sobre pedidos já criados. Exigem token.
 
 ## CancelOrder (mutation)
 
-Cancela um pedido existente.
+Cancelaria um pedido existente, mas não funciona para o usuário cliente: com o token de cliente, o
+pedido não é cancelado (fonte: autor, 29/11/2026). Um pedido criado por `CreateCartOrder` não tem
+como ser desfeito pela API.
 
 **Argumentos:**
 

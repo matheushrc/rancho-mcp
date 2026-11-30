@@ -32,6 +32,10 @@ respostas, logs ou mensagens de erro.
 - Exceção levantada numa tool vira, pelo próprio SDK, um resultado de erro com a mensagem para o
   modelo. Não monte stacktrace no texto da resposta nem coloque credencial na mensagem de erro.
 - O `login` recebe usuário e senha como parâmetro da tool: não registre esses valores em log.
+- `CreateCartOrder` envia o pedido de verdade ao supermercado, e `CancelOrder` não cancela com o
+  usuário cliente: um pedido enviado não tem volta pela API. Nunca execute `CreateCartOrder`, nem
+  para testar: o autor já a validou e ela funciona. Não conte com `CancelOrder` para desfazer nada.
+  Detalhes em `docs/apis/brasao/pedidos.md`.
 
 ## Forma de trabalho
 

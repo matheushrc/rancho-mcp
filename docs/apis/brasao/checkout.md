@@ -305,6 +305,10 @@ mutation SaveCartRemarks($storeId: ID!, $remarks: String!) {
 
 Cria o pedido a partir do carrinho. Esta é a mutation que finaliza a compra.
 
+> Envia o pedido de verdade ao supermercado, e o usuário cliente não consegue cancelá-lo pela API:
+> veja [pedidos.md](pedidos.md#cancelorder-mutation). A mutation abaixo já foi executada com token e
+> funciona (fonte: autor, 29/11/2026); não precisa ser testada de novo.
+
 **Argumentos:**
 
 | Campo                | Tipo                 | Obrigatório |
