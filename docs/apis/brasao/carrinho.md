@@ -354,6 +354,13 @@ query Cart($storeId: ID!) {
 }
 ```
 
+**Preço do item (fonte: consulta com token, 30/11/2026, loja 1, `AddOrUpdateCartItemV2` e resposta do `Cart`):**
+
+- O carrinho aplica promoção e atacado sozinho: o `price` do `CartItem` já é o preço efetivo, e o `discount` do item vem `0` mesmo com promoção ou atacado aplicados.
+- Atacado: um refrigerante de 2 L (`price` 7,99, atacado 6,59 a partir de 6) vem a 7,99 com 5 unidades e a 6,59 com 6, com o subtotal recalculado.
+- Promoção e atacado no mesmo produto: uma lata de 350 ml (`price` 3,99, `priceWithDiscount` 3,69, atacado 3,07 a partir de 12) vem a 3,69 com 11 unidades e a 3,07 com 12. O atacado substitui a promoção, não soma.
+- O mínimo do atacado conta por produto: 6 latas de um produto e 6 de outro, com o mesmo atacado (3,07 a partir de 12), ficaram as duas a 3,69.
+
 ---
 
 ## SetCartItemRemarks (mutation)
