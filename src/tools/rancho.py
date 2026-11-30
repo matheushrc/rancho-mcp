@@ -60,14 +60,17 @@ async def search_products(
     Results keep only products whose name matches each word of 3+ letters in the term (accents,
     plurals, small typos and size units are tolerated). Filtering is per page, so a page may
     have fewer items than requested. If nothing on the page matches, the unfiltered API results
-    are returned and may include unrelated items. To find the cheapest option, search with
-    RELEVANCE and compare the prices, or check each product's name and department before
-    choosing: sorting by price can put a similar product that is not the one requested at the
-    top. LOWER_PRICE sorts by the full `price` and ignores promotions and wholesale, so it does
-    not give the cheapest product. Use `effective_price` (the promotional price when there is
-    one), not `price`, as the item price when calculating and comparing the price per kg/L; when
-    the desired quantity reaches the `min_quantity` of a `wholesale` entry, use that wholesale
-    `price` (per item) instead. For weighable products these prices are per kg.
+    are returned and may include unrelated items. The brasao_min_price / brasao_max_price range
+    is also applied per page, with no unfiltered fallback: a page may be empty even when later
+    pages have products in range, so check more pages before concluding there is none. To find
+    the cheapest option, search with RELEVANCE and compare the prices, or check each product's
+    name and department before choosing: sorting by price can put a similar product that is not
+    the one requested at the top. LOWER_PRICE sorts by the full `price` and ignores promotions
+    and wholesale, so it does not give the cheapest product. Use `effective_price` (the
+    promotional price when there is one), not `price`, as the item price when calculating and
+    comparing the price per kg/L; when the desired quantity reaches the `min_quantity` of a
+    `wholesale` entry, use that wholesale `price` (per item) instead. For weighable products
+    these prices are per kg.
 
     Args:
         supermarket: Which supermarket to search — currently only "brasao".
@@ -79,7 +82,7 @@ async def search_products(
             brasao_sort_by: RELEVANCE | LOWER_PRICE | HIGHER_PRICE |
                 ALPHABETICAL_ASC | ALPHABETICAL_DESC.
             brasao_department_id: Restrict to a department.
-            brasao_min_price / brasao_max_price: Price range filter.
+            brasao_min_price / brasao_max_price: Optional effective_price range (inclusive).
     """
     if supermarket == "brasao":
         return await brasao.search_products(

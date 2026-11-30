@@ -151,6 +151,7 @@ Notas (fonte: consulta, 30/11/2026, loja 1):
 - `priceWithDiscount`: em promoção é menor que `price` e `discount` é maior que 0. Sem promoção vem igual a `price` ou `0`, com `discount` `0`.
 - `sortBy: LOWER_PRICE` ordena pelo `price` cheio e ignora `priceWithDiscount` e `wholesale`: um item em promoção a 1,99 (preço cheio 3,49) não vem no topo.
 - Em produto pesável (`weighable`) o preço é por kg (fonte: pedido real, 30/11/2026: item vendido por kg com quantidade 0,3). A unidade de `minimunQuantity` em pesáveis não foi verificada.
+- Filtro `price` (`ProductPriceRangeInput`, com `minimumPrice` e `maximumPrice`, ambos `Float!`; busca "sabonete", 184 registros sem filtro): só é aplicado quando os dois limites são inteiros e maiores que 0 (`{3,4}` devolve 30 registros, de 3,49 a 3,99). Com limite decimal ou zero a API ignora o filtro sem erro e devolve tudo; com um limite só responde 400 `missing input value`. Usa o `price` cheio, não o `priceWithDiscount`. O servidor contorna o filtro; ver [ARCHITECTURE.md](../../ARCHITECTURE.md#tools-e-suporte-por-mercado).
 
 ---
 

@@ -10,6 +10,7 @@ requisições, trata os erros GraphQL e converte as respostas nos modelos de `sr
   é chamada pela tool `create_order`, depois da confirmação do usuário (ver CLAUDE.md).
 """
 
+import math
 import re
 import unicodedata
 import uuid
@@ -162,6 +163,8 @@ def _raise_on_errors(data: dict, operation: str, prefix: str = "GraphQL error") 
 
 
 SITE_URL = "https://www.brasao.com.br"
+# Teto inteiro enviado no filtro `price` da API, que exige os dois limites (ver `search_products`)
+API_PRICE_CEILING = 1_000_000
 # `id` da loja -> `slug`, preenchido na primeira busca (ver `_store_slug`).
 _store_slugs: dict[str, str] = {}
 
@@ -363,13 +366,19 @@ async def search_products(
     A API é tolerante demais e devolve itens sem relação com o termo. Depois da paginação, o
     produto só fica se cada palavra do termo (com 3+ letras, sem dígito e fora de `UNIT_WORDS`)
     casar com uma palavra do nome; por isso uma página pode vir com menos itens que
-    `page_size`. Se o filtro removeria tudo, devolve a lista da API sem filtro.
+    `page_size`. Se o filtro removeria tudo, devolve a lista da API sem filtro. A faixa
+    `min_price`/`max_price` vale sobre o `effective_price` e também é aplicada depois da
+    paginação, sem essa volta: fora da faixa, o produto sai.
     """
+    # O filtro `price` da API usa o preço cheio e só vale com os dois limites inteiros e maiores
+    # que zero: com decimal ou zero é ignorado sem erro, e com um limite só dá 400. Por isso a
+    # faixa é aplicada aqui sobre o `effective_price`, e a API recebe só o piso arredondado para
+    # baixo (seguro, pois o preço cheio nunca é menor que o efetivo) com um teto que não corta.
     price_filter = None
-    if min_price is not None or max_price is not None:
+    if min_price is not None and math.floor(min_price) >= 1:
         price_filter = {
-            "minimumPrice": min_price,
-            "maximumPrice": max_price,
+            "minimumPrice": math.floor(min_price),
+            "maximumPrice": API_PRICE_CEILING,
         }
 
     variables = {
@@ -391,6 +400,13 @@ async def search_products(
     filtered = [p for p in products if _matches_search(term_words, p.name)]
     if term_words and filtered:
         products = filtered
+    if min_price is not None or max_price is not None:
+        products = [
+            p
+            for p in products
+            if (min_price is None or p.effective_price >= min_price)
+            and (max_price is None or p.effective_price <= max_price)
+        ]
     removed = api_count - len(products)
     logger.info(
         f"search_products('{search}'): {len(products)}/{result.get('records', 0)} "

@@ -18,15 +18,15 @@ Gerado por `scripts/docs_sumario.py`; não edite à mão. Leia o trecho com Read
 
 ## docs/ARCHITECTURE.md — Arquitetura
 
-- `1-179` Arquitetura
+- `1-187` Arquitetura
   - `8-24` Servidores
-  - `26-92` Tools e suporte por mercado
-  - `94-111` Transporte
-  - `113-127` Autenticação
-  - `129-138` Erros
-  - `140-152` Camadas
-  - `154-160` Integração com cada mercado
-  - `162-179` Modelos
+  - `26-100` Tools e suporte por mercado
+  - `102-119` Transporte
+  - `121-135` Autenticação
+  - `137-146` Erros
+  - `148-160` Camadas
+  - `162-168` Integração com cada mercado
+  - `170-187` Modelos
 
 ## docs/KNOWN_PROBLEMS.md — Problemas conhecidos
 
@@ -64,23 +64,23 @@ Gerado por `scripts/docs_sumario.py`; não edite à mão. Leia o trecho com Read
 
 ## docs/apis/brasao/catalogo.md — Brasão: catálogo
 
-- `1-330` Brasão: catálogo
+- `1-331` Brasão: catálogo
   - `9-47` stores
   - `49-80` store
-  - `82-155` ecommerceProducts
-  - `157-171` ecommerceProduct
-  - `173-282` Tipos
-    - `179-199` Store
-    - `201-229` EcommerceProduct
-    - `231-242` WholesalePrice
-    - `244-257` ClubSale
-    - `259-270` StoreDepartment
-    - `272-282` ProductSortByType (enum)
-  - `284-330` Exemplos cURL
-    - `288-297` Listar lojas
-    - `299-308` Buscar produtos
-    - `310-319` Listar departamentos
-    - `321-330` Produtos por departamento
+  - `82-156` ecommerceProducts
+  - `158-172` ecommerceProduct
+  - `174-283` Tipos
+    - `180-200` Store
+    - `202-230` EcommerceProduct
+    - `232-243` WholesalePrice
+    - `245-258` ClubSale
+    - `260-271` StoreDepartment
+    - `273-283` ProductSortByType (enum)
+  - `285-331` Exemplos cURL
+    - `289-298` Listar lojas
+    - `300-309` Buscar produtos
+    - `311-320` Listar departamentos
+    - `322-331` Produtos por departamento
 
 ## docs/apis/brasao/checkout.md — Brasão: checkout
 

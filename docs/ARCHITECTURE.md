@@ -86,6 +86,14 @@ e o pagamento online não é suportado. Comportamento das tools de checkout (fon
   foi validado com token (inferência); o comportamento da API de agenda de retirada está em
   [apis/brasao/checkout.md](apis/brasao/checkout.md#cartpickupschedule-query). Na entrega, o
   `time_range_id` é obrigatório.
+- `search_products`: `min_price` e `max_price` (inclusivos) valem sobre o `effective_price`
+  (ver "Modelos") e são aplicados localmente, depois da paginação, porque o filtro `price` da API
+  usa o preço cheio e ignora limites decimais ou zero (ver
+  [apis/brasao/catalogo.md](apis/brasao/catalogo.md#ecommerceproducts)). A API recebe só o piso
+  `floor(min_price)`, quando for 1 ou mais, com teto `API_PRICE_CEILING` (1.000.000, em
+  `src/repositories/brasao.py`), pois exige os dois limites. Como a API filtra pelo preço cheio e
+  só recebe o piso arredondado, chegam itens fora da faixa que saem localmente, então qualquer
+  limite pode deixar a página com menos itens que `page_size`. Fonte: repositório, 30/11/2026.
 
 Para incluir um mercado, siga a docstring do topo de `src/tools/rancho.py`.
 
