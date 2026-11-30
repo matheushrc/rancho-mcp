@@ -42,6 +42,6 @@ mutation CancelOrder($orderId: ID!) {
 }
 ```
 
-> ⚠️ **Limitação**: A mutation retorna erro "order not is cancelable" quando o pedido já está em processamento (status "AGUARDANDO SEPARAÇÃO" ou posterior). Cancelamento só é possível para pedidos recém-criados que ainda não entraram em separação.
+> **Erro** (inferência; fonte: repositório, primeira exploração arquivada da API, 29/11/2026): a mutation pode devolver "order not is cancelable".
 
 ---
