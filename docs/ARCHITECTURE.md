@@ -28,7 +28,7 @@ traz as regras gerais de uso das tools. O texto fica em `src/tools/instructions.
 O `brasao` tem 13 tools e o `rancho` tem 14: as mesmas, mais `calculate_ratio`. Nas tools do
 `rancho` (`src/tools/rancho.py`), o parâmetro `supermarket` (hoje só `"brasao"`) escolhe o mercado;
 a `calculate_ratio` não o recebe, porque não depende do mercado. A combinação sem implementação
-chama `not_supported` (`src/tools/base.py`), que levanta `ToolError` (ver "Erros").
+chama `not_supported` (`src/tools/base.py`; ver "Erros").
 
 | Grupo | Tool | Brasão |
 | --- | --- | --- |
