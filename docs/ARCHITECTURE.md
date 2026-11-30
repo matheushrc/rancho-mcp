@@ -163,10 +163,17 @@ As duas pastas de tools usam o mesmo repository: a lógica de cada mercado exist
 
 - `src/models/produto.py`: `Produto`, base comum (nome, marca, preço, quantidade, unidade e
   razão), `Razao`, resultado de `calculate_ratio`, e o tipo `UnitTypes`.
-- `src/models/brasao.py`: `BrasaoProduct`, `Cart` e `CartItem`; pedidos (`OrderSummary`,
-  `OrderPage`, `OrderItem` e `OrderDetail`); listas (`ShoppingList`, `ShoppingListItem` e
-  `ShoppingListPage`); checkout (`Address`, `TimeRange`, `ScheduleDay`, `DeliveryType`,
-  `DeliveryOption`, `DeliveryOptions`, `PaymentMethod`, `PaymentMethods`, `CheckoutSummary` e
-  `OrderCreated`).
+- `src/models/brasao.py`: `BrasaoProduct`, `WholesalePrice`, `ClubSale`, `Cart` e `CartItem`;
+  pedidos (`OrderSummary`, `OrderPage`, `OrderItem` e `OrderDetail`); listas (`ShoppingList`,
+  `ShoppingListItem` e `ShoppingListPage`); checkout (`Address`, `TimeRange`, `ScheduleDay`,
+  `DeliveryType`, `DeliveryOption`, `DeliveryOptions`, `PaymentMethod`, `PaymentMethods`,
+  `CheckoutSummary` e `OrderCreated`).
+- `BrasaoProduct` traz `price` (preço cheio), `price_with_discount` e `discount` (só preenchidos
+  com desconto real, senão `null`) e `effective_price`: `price_with_discount` quando menor que
+  `price`, senão `price`; ignora atacado e clube. `wholesale` é a lista de `WholesalePrice`
+  (`price`, `min_quantity`), `[]` sem atacado. `club_sale` é um `ClubSale` ou `null`. A busca
+  (`SEARCH_PRODUCTS`) e `SHOPPING_LIST_DETAILS` pedem `wholesale` e `clubSale`; o significado dos
+  campos da API está em [apis/brasao/catalogo.md](apis/brasao/catalogo.md#tipos). Fonte:
+  repositório, 30/11/2026.
 
 ---

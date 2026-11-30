@@ -119,6 +119,18 @@ query {
         name
         abbreviation
       }
+      wholesale {
+        price
+        minimunQuantity
+      }
+      clubSale {
+        minimunQuantity
+        maximunQuantity
+        discount
+        price
+        priceWithDiscount
+        endDate
+      }
     }
     meta {
       brands {
@@ -133,6 +145,12 @@ query {
   }
 }
 ```
+
+Notas (fonte: consulta, 30/11/2026, loja 1):
+
+- `priceWithDiscount`: em promoção é menor que `price` e `discount` é maior que 0. Sem promoção vem igual a `price` ou `0`, com `discount` `0`.
+- `sortBy: LOWER_PRICE` ordena pelo `price` cheio e ignora `priceWithDiscount` e `wholesale`: um item em promoção a 1,99 (preço cheio 3,49) não vem no topo.
+- Em produto pesável (`weighable`) o preço é por kg (fonte: pedido real, 30/11/2026: item vendido por kg com quantidade 0,3). A unidade de `minimunQuantity` em pesáveis não foi verificada.
 
 ---
 
@@ -154,7 +172,7 @@ Um produto que saiu do catálogo devolve `data.ecommerceProduct: null` com o err
 
 ## Tipos
 
-Nomes reais pelo `__typename` (fonte: consulta, 29/11/2026). As listas de campos são parciais: o app usa também `departmentId`, `departmentSlug` e `description` em `EcommerceProduct`. `wholesale` vem como lista de `WholesalePrice` (`[]` sem atacado) e `children` de `StoreDepartment` é `[ChildDepartment!]` (fonte: consulta, 29/11/2026).
+Nomes reais pelo `__typename` (fonte: consulta, 29/11/2026). As listas de campos são parciais: o app usa também `departmentId`, `departmentSlug` e `description` em `EcommerceProduct`. `children` de `StoreDepartment` é `[ChildDepartment!]` (fonte: consulta, 29/11/2026).
 
 ---
 
@@ -206,6 +224,34 @@ unitOfMeasurement: UnitOfMeasurement
 variants: [ProductVariant!]
 wholesale: [WholesalePrice]
 clubSale: ClubSale
+```
+
+---
+
+### WholesalePrice
+
+Preço de atacado de um produto: vale a partir de uma quantidade mínima de itens. `wholesale` de `EcommerceProduct` é uma lista desses itens, `[]` sem atacado (fonte: consulta, 30/11/2026). Exemplos: refrigerante de 2 L com `price` 7,99, `priceWithDiscount` 0 e `wholesale` `[{price: 6,59, minimunQuantity: 6}]`; lata de 350 ml com `price` 3,99, `priceWithDiscount` 3,69 e `wholesale` `[{price: 3,07, minimunQuantity: 12}]`.
+
+```
+price: Float
+minimunQuantity: Float
+```
+
+Os nomes vêm da API (`minimunQuantity` com essa grafia); os tipos escalares são inferência. Se o carrinho aplica o atacado sozinho não foi verificado: exigiria alterar o carrinho real.
+
+---
+
+### ClubSale
+
+Oferta do clube de um produto (`clubSale` de `EcommerceProduct`). Veio `null` em todos os produtos consultados em 30/11/2026 (fonte: consulta); não foi validado com valor. Os campos são os da query de [carrinho.md](carrinho.md#addorupdatecartitem-mutation); os tipos escalares são inferência.
+
+```
+minimunQuantity
+maximunQuantity
+discount
+price
+priceWithDiscount
+endDate
 ```
 
 ---

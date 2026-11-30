@@ -57,13 +57,17 @@ async def search_products(
 
     Supported supermarkets: "brasao"
 
-    Results keep only products whose name matches each word of 3+ letters in the term
-    (accents, plurals, small typos and size units are tolerated). Filtering is per page, so a
-    page may have fewer items than requested. If nothing on the page matches, the unfiltered
-    API results are returned and may include unrelated items. To find the cheapest option,
-    search with RELEVANCE and compare the prices, or check each product's name and department
-    before choosing: sorting by price can put a similar product that is not the one requested
-    at the top.
+    Results keep only products whose name matches each word of 3+ letters in the term (accents,
+    plurals, small typos and size units are tolerated). Filtering is per page, so a page may
+    have fewer items than requested. If nothing on the page matches, the unfiltered API results
+    are returned and may include unrelated items. To find the cheapest option, search with
+    RELEVANCE and compare the prices, or check each product's name and department before
+    choosing: sorting by price can put a similar product that is not the one requested at the
+    top. LOWER_PRICE sorts by the full `price` and ignores promotions and wholesale, so it does
+    not give the cheapest product. Use `effective_price` (the promotional price when there is
+    one), not `price`, as the item price when calculating and comparing the price per kg/L; when
+    the desired quantity reaches the `min_quantity` of a `wholesale` entry, use that wholesale
+    `price` (per item) instead. For weighable products these prices are per kg.
 
     Args:
         supermarket: Which supermarket to search — currently only "brasao".

@@ -27,6 +27,7 @@ from src.models.brasao import (
     Cart,
     CartItem,
     CheckoutSummary,
+    ClubSale,
     DeliveryOption,
     DeliveryOptions,
     DeliveryType,
@@ -42,6 +43,7 @@ from src.models.brasao import (
     ShoppingListItem,
     ShoppingListPage,
     TimeRange,
+    WholesalePrice,
 )
 from src.queries.brasao import BrasaoQueries
 
@@ -188,17 +190,36 @@ def _parse_product(p: dict, store_slug: str | None = None) -> BrasaoProduct:
         if store_slug and p.get("modelId") and p.get("slug")
         else None
     )
+    price = float(p["price"])
+    promo = float(p["priceWithDiscount"] or 0)
+    has_discount = 0 < promo < price
+    club = p.get("clubSale")
     return BrasaoProduct(
         id=str(p["id"]),
         model_id=str(p["modelId"]) if p.get("modelId") else None,
         name=p["name"],
         slug=p["slug"],
         image=p.get("image"),
-        price=float(p["price"]),
-        price_with_discount=float(p["priceWithDiscount"])
-        if p.get("priceWithDiscount")
+        price=price,
+        price_with_discount=promo if has_discount else None,
+        discount=float(p["discount"]) if has_discount and p.get("discount") else None,
+        effective_price=promo if has_discount else price,
+        wholesale=[
+            WholesalePrice(
+                price=float(w["price"]), min_quantity=float(w["minimunQuantity"])
+            )
+            for w in p.get("wholesale") or []
+        ],
+        club_sale=ClubSale(
+            min_quantity=club.get("minimunQuantity"),
+            max_quantity=club.get("maximunQuantity"),
+            discount=club.get("discount"),
+            price=club.get("price"),
+            price_with_discount=club.get("priceWithDiscount"),
+            end_date=str(club["endDate"]) if club.get("endDate") else None,
+        )
+        if club
         else None,
-        discount=float(p["discount"]) if p.get("discount") else None,
         brand=p.get("brand"),
         department=p.get("department"),
         stock=p.get("stock"),

@@ -62,6 +62,15 @@ class BrasaoQueries:
               stock
               weighable
               unitOfMeasurement { name abbreviation }
+              wholesale { price minimunQuantity }
+              clubSale {
+                minimunQuantity
+                maximunQuantity
+                discount
+                price
+                priceWithDiscount
+                endDate
+              }
             }
           }
         }
@@ -217,6 +226,15 @@ class BrasaoQueries:
                 stock
                 weighable
                 unitOfMeasurement { name abbreviation }
+                wholesale { price minimunQuantity }
+                clubSale {
+                  minimunQuantity
+                  maximunQuantity
+                  discount
+                  price
+                  priceWithDiscount
+                  endDate
+                }
               }
             }
           }

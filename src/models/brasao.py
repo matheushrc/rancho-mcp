@@ -7,15 +7,73 @@ class BrasaoStore(BaseModel):
     slug: str = Field(..., description="Store slug")
 
 
+class WholesalePrice(BaseModel):
+    price: float = Field(
+        ...,
+        description=(
+            "Price of one item (per kg when weighable) when buying min_quantity items "
+            "or more. When the desired quantity reaches min_quantity, use it instead of "
+            "effective_price as the item price for the price per kg/L"
+        ),
+    )
+    min_quantity: float = Field(
+        ..., description="Minimum number of items for this price to apply"
+    )
+
+
+class ClubSale(BaseModel):
+    min_quantity: float | None = Field(None, description="Minimum quantity")
+    max_quantity: float | None = Field(None, description="Maximum quantity")
+    discount: float | None = Field(None, description="Club discount")
+    price: float | None = Field(None, description="Club price")
+    price_with_discount: float | None = Field(
+        None, description="Club price with discount"
+    )
+    end_date: str | None = Field(None, description="When the club offer ends")
+
+
 class BrasaoProduct(BaseModel):
     id: str = Field(..., description="Product ID")
     model_id: str | None = Field(None, description="Model ID")
     name: str = Field(..., description="Product name")
     slug: str = Field(..., description="Product slug")
     image: str | None = Field(None, description="Product image URL")
-    price: float = Field(..., description="Product price")
-    price_with_discount: float | None = Field(None, description="Price with discount")
-    discount: float | None = Field(None, description="Discount percentage")
+    price: float = Field(
+        ...,
+        description="Full price of one item (per kg when weighable), without any promotion",
+    )
+    price_with_discount: float | None = Field(
+        None,
+        description=(
+            "Promotional price of one item (per kg when weighable); null when there is "
+            "no promotion"
+        ),
+    )
+    discount: float | None = Field(
+        None, description="Discount percentage; null when there is no promotion"
+    )
+    effective_price: float = Field(
+        ...,
+        description=(
+            "Price of one item (per kg when weighable) with no minimum quantity: "
+            "price_with_discount when it is lower than price, otherwise price. Use this "
+            "field, not price, as the item price when calculating and comparing the price "
+            "per kg/L. Ignores wholesale and club_sale"
+        ),
+    )
+    wholesale: list[WholesalePrice] = Field(
+        default_factory=list,
+        description=(
+            "Wholesale tiers; each price is per item (per kg when weighable) and applies "
+            "only from min_quantity items. Empty when the product has no wholesale price"
+        ),
+    )
+    club_sale: ClubSale | None = Field(
+        None,
+        description=(
+            "Club offer; null when there is none. Not included in effective_price"
+        ),
+    )
     brand: str | None = Field(None, description="Product brand")
     department: str | None = Field(None, description="Product department")
     stock: float | None = Field(None, description="Stock quantity")

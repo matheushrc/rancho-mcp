@@ -29,6 +29,9 @@ Resposta:
 - Apresente os produtos numa tabela markdown com as colunas \
 `| Produto | Quantidade | Marca | Preço | Preço/Unidade | Link |` e indique a opção mais \
 vantajosa quando houver.
+- Compare e mostre na coluna `Preço` o preço efetivo (`effective_price`). Quando houver \
+`wholesale`, indique o preço de atacado e a quantidade mínima, e use-o no lugar do \
+`effective_price` (na comparação e no Preço/Unidade) quando a quantidade pedida alcançar o mínimo.
 """
 
 _CARRINHO = """\
