@@ -58,21 +58,21 @@ Gerado por `scripts/docs_sumario.py`; não edite à mão. Leia o trecho com Read
 
 ## docs/apis/brasao/catalogo.md — Brasão: catálogo
 
-- `1-282` Brasão: catálogo
+- `1-284` Brasão: catálogo
   - `9-47` stores
   - `49-80` store
   - `82-137` ecommerceProducts
-  - `139-151` ecommerceProduct
-  - `153-234` Tipos
-    - `159-179` Store
-    - `181-209` EcommerceProduct
-    - `211-222` StoreDepartment
-    - `224-234` ProductSortByType (enum)
-  - `236-282` Exemplos cURL
-    - `240-249` Listar lojas
-    - `251-260` Buscar produtos
-    - `262-271` Listar departamentos
-    - `273-282` Produtos por departamento
+  - `139-153` ecommerceProduct
+  - `155-236` Tipos
+    - `161-181` Store
+    - `183-211` EcommerceProduct
+    - `213-224` StoreDepartment
+    - `226-236` ProductSortByType (enum)
+  - `238-284` Exemplos cURL
+    - `242-251` Listar lojas
+    - `253-262` Buscar produtos
+    - `264-273` Listar departamentos
+    - `275-284` Produtos por departamento
 
 ## docs/apis/brasao/checkout.md — Brasão: checkout
 
@@ -111,8 +111,10 @@ Gerado por `scripts/docs_sumario.py`; não edite à mão. Leia o trecho com Read
 
 ## docs/apis/brasao/pedidos.md — Brasão: pedidos
 
-- `1-49` Brasão: pedidos
-  - `11-49` CancelOrder (mutation)
+- `1-71` Brasão: pedidos
+  - `11-21` Orders (query)
+  - `23-31` OrderDetails (query)
+  - `33-71` CancelOrder (mutation)
 
 ## GraphQL
 

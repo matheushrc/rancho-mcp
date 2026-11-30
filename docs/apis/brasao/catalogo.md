@@ -148,6 +148,8 @@ Um produto só (fonte: consulta, 29/11/2026). Assinatura: `ecommerceProduct(id: 
 
 O app usa `ecommerceProduct(id: ID!)`. Serve para resolver o `modelId` dos itens de [listas](listas.md).
 
+Um produto que saiu do catálogo devolve `data.ecommerceProduct: null` com o erro `Product #<id> not found` (fonte: consulta, 29/11/2026). Um item de pedido cujo produto saiu do catálogo cai nesse caso (ver [pedidos.md](pedidos.md#orders-query)).
+
 ---
 
 ## Tipos

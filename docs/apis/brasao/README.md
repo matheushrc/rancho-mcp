@@ -10,7 +10,7 @@ mora num só arquivo.
 | [auth.md](auth.md) | `login` | não |
 | [carrinho.md](carrinho.md) | `AddOrUpdateCartItem`, `Cart` e `SetCartItemRemarks` | sim |
 | [checkout.md](checkout.md) | entrega, retirada, pagamento, observações e `CreateCartOrder` | sim |
-| [pedidos.md](pedidos.md) | `CancelOrder`, que não cancela com o usuário cliente | sim |
+| [pedidos.md](pedidos.md) | `Orders`, `OrderDetails` e `CancelOrder` (que não cancela com o usuário cliente) | sim |
 | [listas.md](listas.md) | listas de compras (só no app): 9 operações | sim |
 | [fluxo-compra.md](fluxo-compra.md) | ordem das operações de uma compra | — |
 | [operacoes-app.graphql](operacoes-app.graphql) | operações e fragments do app, texto extraído | — |
