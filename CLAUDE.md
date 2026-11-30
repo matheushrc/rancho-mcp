@@ -163,4 +163,6 @@ respostas, logs ou mensagens de erro.
   controlador, antes ou depois do despacho. Depois de cada despacho, o controlador confere o estado
   real (arquivos alterados e saída dos comandos), sem confiar só no relatório, e envia à revisão as
   mudanças ainda não commitadas. Só commita depois que a revisão aprovar.
+- Quando o documentador criar um arquivo, o controlador dá `git add` nele e regenera o
+  `docs/SUMARIO.md` (o script lê o `git ls-files`) antes de enviar à revisão.
 - Os agentes só valem após reiniciar a sessão.

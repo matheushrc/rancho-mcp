@@ -27,6 +27,8 @@ altere o índice ou o histórico do git, mesmo que o prompt peça: o controlador
   lado.
 - Aponte doc que conta como algo era ou o que mudou, em vez de dizer como é: o histórico fica no
   git.
+- Comece pelo `docs/SUMARIO.md`, que dá a árvore de seções e o intervalo de linhas de cada doc;
+  leia só os trechos que a pergunta exige.
 - Questione o esboço recebido em vez de confirmá-lo; aponte o que ele deixa de fora ou erra.
 - Quando faltar evidência, não chute: devolva a pergunta ao autor.
 - Não leia `.env`, `cookies.json`, `.git/`, `tests/` nem `.playwright-mcp/`: deles, só os nomes.
