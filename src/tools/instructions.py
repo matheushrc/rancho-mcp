@@ -24,17 +24,26 @@ converta as quantidades para a mesma unidade (1 KG = 1000 G, 1 LT = 1000 ML).
 por preço.
 """
 
+_RESPOSTA = """\
+Resposta:
+- Apresente os produtos numa tabela markdown com as colunas \
+`| Produto | Quantidade | Marca | Preço | Preço/Unidade | Link |` e indique a opção mais \
+vantajosa quando houver.
+"""
+
 _CARRINHO = """\
 Carrinho:
 - `add_to_cart` e `set_item_remark` mexem no carrinho real: peça confirmação ao usuário antes de \
 chamá-las. Estas tools não enviam o pedido.
 """
 
-BRASAO_INSTRUCTIONS = _BUSCA.format(comparacao="") + "\n" + _CARRINHO
+BRASAO_INSTRUCTIONS = _BUSCA.format(comparacao="") + "\n" + _RESPOSTA + "\n" + _CARRINHO
 
 RANCHO_INSTRUCTIONS = (
     "Informe o mercado no parâmetro `supermarket` das tools que o pedem.\n\n"
     + _BUSCA.format(comparacao=" com `calculate_ratio`, quando os tamanhos diferirem")
+    + "\n"
+    + _RESPOSTA
     + "\n"
     + _CARRINHO
 )
