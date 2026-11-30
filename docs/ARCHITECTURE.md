@@ -28,8 +28,7 @@ traz as regras gerais de uso das tools. O texto fica em `src/tools/instructions.
 O `brasao` tem 13 tools e o `rancho` tem 14: as mesmas, mais `calculate_ratio`. Nas tools do
 `rancho` (`src/tools/rancho.py`), o parâmetro `supermarket` (hoje só `"brasao"`) escolhe o mercado;
 a `calculate_ratio` não o recebe, porque não depende do mercado. A combinação sem implementação
-chama `not_supported` (`src/tools/base.py`), que levanta `NotImplementedError`, e não
-`ToolError` (ver "Erros").
+chama `not_supported` (`src/tools/base.py`), que levanta `ToolError` (ver "Erros").
 
 | Grupo | Tool | Brasão |
 | --- | --- | --- |
@@ -97,8 +96,9 @@ autenticação própria; a porta não deve ser publicada fora do loopback.
 No SDK `mcp` 2.3.0, só `ToolError` (e `ResourceError`) levantado pela tool leva o texto ao
 modelo; outra exceção chega só como "Error executing tool <nome>". A sessão converte em
 `ToolError` as falhas esperadas de login, de GraphQL e de HTTP; na falha HTTP, a mensagem traz só
-o nome da exceção, sem URL nem corpo. `get_cart` devolve erro, e não carrinho vazio, quando a API
-responde com erro.
+o nome da exceção, sem URL nem corpo. O `not_supported` levanta `ToolError` com a operação e o
+mercado pedidos, e o texto chega ao modelo. `get_cart` devolve erro, e não carrinho vazio, quando
+a API responde com erro.
 
 ---
 

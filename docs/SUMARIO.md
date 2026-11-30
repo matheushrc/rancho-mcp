@@ -18,10 +18,10 @@ Gerado por `scripts/docs_sumario.py`; não edite à mão. Leia o trecho com Read
 
 - `1-135` Arquitetura
   - `8-24` Servidores
-  - `26-59` Tools e suporte por mercado
-  - `61-78` Transporte
-  - `80-93` Autenticação
-  - `95-103` Erros
+  - `26-58` Tools e suporte por mercado
+  - `60-77` Transporte
+  - `79-92` Autenticação
+  - `94-103` Erros
   - `105-117` Camadas
   - `119-125` Integração com cada mercado
   - `127-135` Modelos

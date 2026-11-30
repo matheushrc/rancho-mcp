@@ -2,6 +2,8 @@
 
 from typing import Literal, Never
 
+from mcp.server.mcpserver.exceptions import ToolError
+
 type Supermarket = Literal["brasao"]
 
 
@@ -11,4 +13,4 @@ def not_supported(supermarket: str, operation: str) -> Never:
         f"'{operation}' is not supported for supermarket '{supermarket}'. "
         "Supported supermarkets for this operation are listed in the tool docstring."
     )
-    raise NotImplementedError(msg)
+    raise ToolError(msg)
