@@ -140,6 +140,7 @@ respostas, logs ou mensagens de erro.
   - `claude-docs-reviewer`: revisa o diff dos docs; `opus`, somente leitura.
 - O subagente não commita. Operações de controle de versão (mover, remover, commitar) ficam com o
   controlador, antes ou depois do despacho. Depois do despacho, o controlador confere o estado real
-  (arquivos alterados e saída dos comandos), sem confiar só no relatório, e commita antes de enviar
-  à revisão.
+  (arquivos alterados e saída dos comandos), sem confiar só no relatório, e envia à revisão as
+  mudanças ainda não commitadas. Só commita depois que a revisão e as correções dos achados
+  terminarem.
 - Os agentes só valem após reiniciar a sessão.
