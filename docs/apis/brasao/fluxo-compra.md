@@ -8,7 +8,7 @@ parágrafo abaixo do diagrama.
 
 ```mermaid
 stateDiagram-v2
-    direction TB
+    direction LR
 
     state "Carrinho vazio" as Vazio
     state "Carrinho com itens" as Itens
