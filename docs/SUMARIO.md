@@ -128,6 +128,17 @@ Gerado por `scripts/docs_sumario.py`; não edite à mão. Leia o trecho com Read
   - `23-31` OrderDetails (query)
   - `33-71` CancelOrder (mutation)
 
+## docs/superpowers/specs/2026-11-30-preferencias-design.md — Preferências de compra pelo MCP: design
+
+- `1-91` Preferências de compra pelo MCP: design
+  - `7-19` Intenção
+  - `21-29` Objetivos
+  - `31-37` Não objetivos
+  - `39-45` Anti-objetivos
+  - `47-58` Abordagens
+  - `60-82` Decidido
+  - `84-91` Fica com o implementador
+
 ## GraphQL
 
 ### docs/apis/brasao/operacoes-app.graphql
