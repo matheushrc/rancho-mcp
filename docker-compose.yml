@@ -1,0 +1,25 @@
+# Os dois servidores MCP em HTTP, a partir da mesma imagem. As portas ficam só no loopback do
+# host: os servidores não têm autenticação própria.
+# As credenciais (BRASAO_CPF, BRASAO_PASS) vêm do .env, que não entra na imagem.
+
+x-mcp: &mcp
+  build: .
+  image: rancho-mcp
+  env_file: .env  # valores entre aspas simples: o compose não interpola `$` neles
+  restart: unless-stopped
+  environment:
+    MCP_TRANSPORT: http
+    MCP_HOST: 0.0.0.0
+
+services:
+  brasao:
+    <<: *mcp
+    command: ["python", "src/servers/brasao.py"]
+    ports:
+      - "127.0.0.1:8765:8765"
+
+  rancho:
+    <<: *mcp
+    command: ["python", "src/servers/rancho.py"]
+    ports:
+      - "127.0.0.1:8766:8766"
