@@ -38,6 +38,14 @@ async def search_products(
 
     Supported supermarkets: "brasao"
 
+    Results keep only products whose name matches each word of 3+ letters in the term
+    (accents, plurals, small typos and size units are tolerated). Filtering is per page, so a
+    page may have fewer items than requested. If nothing on the page matches, the unfiltered
+    API results are returned and may include unrelated items. To find the cheapest option,
+    search with RELEVANCE and compare the prices, or check each product's name and department
+    before choosing: sorting by price can put a similar product that is not the one requested
+    at the top.
+
     Args:
         supermarket: Which supermarket to search — currently only "brasao".
         query: Search term (e.g. "cafe", "arroz integral").

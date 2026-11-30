@@ -7,6 +7,10 @@ requisições, trata os erros GraphQL e converte as respostas nos modelos de `sr
 - `CreateCartOrder` não está aqui de propósito: ela envia o pedido de verdade (ver CLAUDE.md).
 """
 
+import re
+import unicodedata
+from difflib import SequenceMatcher
+from itertools import pairwise
 from typing import Literal
 
 import httpx
@@ -37,6 +41,58 @@ STORES = {
     "belvedere": "7",
     "maodevaca": "8",
 }
+
+# Razão mínima do `SequenceMatcher` para duas palavras contarem como a mesma (erro de grafia).
+# Nos casos reais: macarao/macarrao 0.93, requejao/requeijao 0.94, detergnte/detergente 0.95
+# casam; macarao/acafrao 0.86, macarao/maca 0.73, macarao/chimarao 0.67 e feijao/requeijao 0.67
+# não casam. 0.85 deixaria "Açafrão" passar na busca por `macarao`; 0.90 separa os casos.
+WORD_SIMILARITY = 0.90
+MIN_TERM_WORD_LENGTH = 3
+# Quantas letras a mais o termo pode ter sobre a palavra do nome e ainda casar por prefixo
+# (o RSLP leva `abacaxis` a `abacaxil`, que casa com `abacaxi`). O plural já sai pelo RSLP;
+# com 2, `melao` (de `melões`) casaria com "Mel".
+MAX_PLURAL_SUFFIX = 1
+# Redução de plural do RSLP, passo 0 (Orengo e Huyck, 2001), o mesmo que o
+# `PortugueseMinimalStemmer` do Lucene usa; regras do `stemmers/rslp/step0.pt` do NLTK.
+# Cada regra: sufixo, tamanho mínimo do radical que sobra, substituto e exceções. Vale a
+# primeira regra, na ordem, cujo sufixo casa e cujo radical e exceções permitem.
+# Diferenças do RSLP, para o termo digitado sem acento: as exceções ficam sem acento e são
+# comparadas com a palavra sem acento (`lapis` segue o caminho de `lápis`); as regras `oes`,
+# `aes` e `ois` (esta com as exceções de `is` que ela alcançaria) vêm logo depois da versão
+# com acento, antes da regra genérica `s`, que deixaria `limoe`; e `pais` entra nas exceções
+# de `ais` e `is`, que `país` com acento não alcança. `eis` sem acento já é do RSLP.
+RSLP_PLURAL_RULES: tuple[tuple[str, int, str, frozenset[str]], ...] = (
+    ("ns", 1, "m", frozenset()),
+    ("ões", 3, "ão", frozenset()),
+    ("oes", 3, "ao", frozenset()),
+    ("ães", 1, "ão", frozenset({"mae"})),
+    ("aes", 1, "ao", frozenset({"mae"})),
+    ("ais", 1, "al", frozenset({"cais", "mais", "pais"})),
+    ("éis", 2, "el", frozenset()),
+    ("eis", 2, "el", frozenset()),
+    ("óis", 2, "ol", frozenset()),
+    ("ois", 2, "ol", frozenset({"pois", "depois", "dois"})),
+    ("is", 2, "il", frozenset({
+        "lapis", "cais", "mais", "crucis", "biquinis", "pois", "depois", "dois", "leis",
+        "pais",
+    })),
+    ("les", 3, "l", frozenset()),
+    ("res", 3, "r", frozenset({"arvores"})),
+    ("s", 2, "", frozenset({
+        "alias", "pires", "lapis", "cais", "mais", "mas", "menos", "ferias", "fezes",
+        "pesames", "crucis", "gas", "atras", "moises", "atraves", "conves", "es", "pais",
+        "apos", "ambas", "ambos", "messias", "depois",
+    })),
+)  # fmt: skip
+# Palavras do termo que vão para a API mas não entram no filtro: o nome escreve a medida de
+# outro jeito (`leite 1 litro` e "Leite Integral 1L"). Palavras com dígito também ficam fora,
+# e as unidades de 1 e 2 letras (`l`, `kg`, `ml`) já saem pelo `MIN_TERM_WORD_LENGTH`.
+UNIT_WORDS = frozenset(
+    {
+        "litro", "litros", "kilo", "quilo", "grama", "gramas", "unidade", "unidades",
+        "pct", "pacote", "caixa",
+    }
+)  # fmt: skip
 
 
 async def _graphql(
@@ -85,6 +141,78 @@ def _parse_product(p: dict) -> BrasaoProduct:
     )
 
 
+def _tokens(text: str) -> list[str]:
+    """Minúsculas, ainda com acento: as palavras alfanuméricas."""
+    return re.findall(r"[^\W_]+", text.lower())
+
+
+def _strip_accents(word: str) -> str:
+    return unicodedata.normalize("NFKD", word).encode("ascii", "ignore").decode()
+
+
+def _singular(word: str) -> str:
+    """Plural do RSLP (`RSLP_PLURAL_RULES`), aplicado à palavra ainda com acento."""
+    if not word.endswith("s"):
+        return word
+    plain = _strip_accents(word)
+    for suffix, min_stem, replacement, exceptions in RSLP_PLURAL_RULES:
+        if (
+            word.endswith(suffix)
+            and len(word) - len(suffix) >= min_stem
+            and plain not in exceptions
+        ):
+            return word[: -len(suffix)] + replacement
+    return word
+
+
+def _normalize_word(word: str) -> str:
+    """Singular pelo RSLP, sem acento e com a vogal final de gênero igualada."""
+    word = _strip_accents(_singular(word))
+    if len(word) >= 4:
+        # Gênero (`preta`/`preto`), que não é do RSLP: passo à parte, depois do plural. A
+        # vogal final `a`/`o`, com ou sem o `s` que sobra das exceções, vira `o`.
+        word = re.sub(r"[ao](s?)$", r"o\1", word)
+    return word
+
+
+def _term_words(search: str) -> list[str]:
+    """Palavras do termo que entram no filtro: 3+ letras, sem dígito e fora das unidades.
+
+    Saem ainda com acento, que o RSLP usa (`ões`, `éis`); `_matches_search` normaliza.
+    """
+    return [
+        w
+        for w in _tokens(search)
+        if len(plain := _strip_accents(w)) >= MIN_TERM_WORD_LENGTH
+        and not any(c.isdigit() for c in plain)
+        and plain not in UNIT_WORDS
+    ]
+
+
+def _word_matches(term_word: str, name_word: str) -> bool:
+    if name_word.startswith(term_word):
+        return True
+    extra = len(term_word) - len(name_word)
+    if (
+        len(name_word) >= MIN_TERM_WORD_LENGTH
+        and 0 < extra <= MAX_PLURAL_SUFFIX
+        and term_word.startswith(name_word)
+    ):
+        return True
+    return SequenceMatcher(None, term_word, name_word).ratio() >= WORD_SIMILARITY
+
+
+def _matches_search(term_words: list[str], product_name: str) -> bool:
+    """Cada palavra do termo casa com alguma palavra do nome (ou com duas coladas)."""
+    name_words = _tokens(product_name)
+    # `cocacola` precisa casar com "Coca Cola": inclui também as duplas de palavras vizinhas
+    candidates = name_words + [a + b for a, b in pairwise(name_words)]
+    # normaliza depois de colar, senão `cocacola` viraria `cocacolo` e "Coca Cola" `cococolo`
+    candidates = [_normalize_word(c) for c in candidates]
+    terms = [_normalize_word(t) for t in term_words]
+    return all(any(_word_matches(t, c) for c in candidates) for t in terms)
+
+
 def _parse_cart(raw: dict) -> Cart:
     items = [
         CartItem(
@@ -129,7 +257,13 @@ async def search_products(
     min_price: float | None = None,
     max_price: float | None = None,
 ) -> list[BrasaoProduct]:
-    """Produtos de uma loja que casam com `search`, já convertidos em `BrasaoProduct`."""
+    """Produtos de uma loja que casam com `search`, já convertidos em `BrasaoProduct`.
+
+    A API é tolerante demais e devolve itens sem relação com o termo. Depois da paginação, o
+    produto só fica se cada palavra do termo (com 3+ letras, sem dígito e fora de `UNIT_WORDS`)
+    casar com uma palavra do nome; por isso uma página pode vir com menos itens que
+    `page_size`. Se o filtro removeria tudo, devolve a lista da API sem filtro.
+    """
     price_filter = None
     if min_price is not None or max_price is not None:
         price_filter = {
@@ -149,9 +283,16 @@ async def search_products(
     data = await _graphql(BrasaoQueries.SEARCH_PRODUCTS, variables)
     result = data.get("data", {}).get("ecommerceProducts", {})
     products = [_parse_product(p) for p in result.get("products", [])]
+    api_count = len(products)
+
+    term_words = _term_words(search)
+    filtered = [p for p in products if _matches_search(term_words, p.name)]
+    if term_words and filtered:
+        products = filtered
+    removed = api_count - len(products)
     logger.info(
         f"search_products('{search}'): {len(products)}/{result.get('records', 0)} "
-        f"returned (page {page})"
+        f"returned (page {page}); filter removed {removed} of {api_count}"
     )
     return products
 
