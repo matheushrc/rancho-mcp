@@ -8,6 +8,7 @@ dependencies = [
     "mcp[cli]>=2.3.0",
     "pydantic>=2.14.4",
     "httpx>=0.29.0",
+    "python-dotenv>=1.2.4",
 ]
 
 [dependency-groups]

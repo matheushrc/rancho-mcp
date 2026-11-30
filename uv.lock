@@ -1192,6 +1192,7 @@ dependencies = [
     { name = "httpx" },
     { name = "mcp", extra = ["cli"] },
     { name = "pydantic" },
+    { name = "python-dotenv" },
 ]
 
 [package.dev-dependencies]
@@ -1208,6 +1209,7 @@ requires-dist = [
     { name = "httpx", specifier = ">=0.29.0" },
     { name = "mcp", extras = ["cli"], specifier = ">=2.3.0" },
     { name = "pydantic", specifier = ">=2.14.4" },
+    { name = "python-dotenv", specifier = ">=1.2.4" },
 ]
 
 [package.metadata.requires-dev]
