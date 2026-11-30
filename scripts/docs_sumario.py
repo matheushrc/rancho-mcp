@@ -25,8 +25,6 @@ SEM_TITULO = "(sem título)"
 FORA_DO_ESCOPO: tuple[str, ...] = (
     "CLAUDE.md",
     ".claude/**",
-    # Prompts lidos pelo agente de compras: um divisor mudaria o texto deles.
-    "prompts/**",
 )
 
 _CERCA = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
