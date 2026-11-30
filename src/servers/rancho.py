@@ -1,7 +1,7 @@
 """
 Rancho MCP — unified supermarket server.
 
-Supported supermarkets: "brasao", "celeiro"
+Supported supermarkets: "brasao"
 
 Adding a new supermarket
 ------------------------
@@ -12,10 +12,9 @@ Adding a new supermarket
 
 import sys
 from pathlib import Path
-from typing import Any, Literal, Never, cast
+from typing import Literal, Never
 
 import httpx
-from fuzzywuzzy import fuzz
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.utilities.logging import configure_logging, get_logger
 from pydantic import BaseModel, Field
@@ -23,24 +22,16 @@ from pydantic import BaseModel, Field
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 from src.models.brasao import BrasaoProduct, Cart, CartItem
-from src.models.celeiro import CeleiroProduct
 from src.models.produto import UnitTypes
-from src.utils import get_cookies
 
 configure_logging(level="INFO")
 logger = get_logger(__name__)
 
 mcp = MCPServer(name="rancho")
 
-type Supermarket = Literal["brasao", "celeiro"]
+type Supermarket = Literal["brasao"]
 type BrasaoSortBy = Literal[
     "RELEVANCE", "PRICE_ASC", "PRICE_DESC", "NAME_ASC", "NAME_DESC"
-]
-type CeleiroOrderBy = Literal[
-    "produto.preco:asc",
-    "produto.preco:desc",
-    "produto.nome:asc",
-    "produto.nome:desc",
 ]
 
 
@@ -139,78 +130,8 @@ async def _brasao_get_cart(store_id: str, token: str) -> Cart:
 
 
 # ---------------------------------------------------------------------------
-# Celeiro helpers
-# ---------------------------------------------------------------------------
-
-_CELEIRO_SEARCH_URL = (
-    "https://services.vipcommerce.com.br/api-admin/v1/org/25/filial/1"
-    "/centro_distribuicao/1/loja/buscas/produtos/termo/{termo}"
-)
-_CELEIRO_OFFERS_URL = (
-    "https://services.vipcommerce.com.br/api-admin/v1/org/25/filial/1"
-    "/centro_distribuicao/1/loja/produtos/em-oferta"
-)
-
-
-def _celeiro_parse_product(item: dict[str, Any]) -> CeleiroProduct:
-    oferta = (
-        cast("dict[str, Any]", item["oferta"]) if item["oferta"] is not None else None
-    )
-    if oferta is None:
-        preco = float(item["preco"])
-        preco_antigo = None
-    else:
-        preco = float(oferta["preco_oferta"])
-        preco_antigo = float(oferta["preco_antigo"])
-    return CeleiroProduct(
-        id=int(item["produto_id"]),
-        partial_link=str(item["link"]),
-        nome=str(item["descricao"]),
-        em_oferta=bool(item["em_oferta"]),
-        preco=preco,
-        preco_antigo=preco_antigo,
-        unidade=cast("UnitTypes", str(item["unidade_sigla"])),
-    )
-
-
-def _celeiro_fuzzy_filter(
-    products: list[CeleiroProduct],
-    keywords: list[str],
-    threshold: int = 80,
-) -> list[CeleiroProduct]:
-    return [
-        p
-        for p in products
-        if all(
-            fuzz.partial_ratio(kw.lower(), p.nome.lower()) > threshold
-            for kw in keywords
-        )
-    ]
-
-
-async def _celeiro_headers() -> dict[str, str]:
-    cookies = await get_cookies()
-    return {
-        "OrganizationId": "25",
-        "DomainKey": "celeiro.com.br",
-        "Authorization": cookies["vip-token"],
-        "sessao-id": cookies["sessao-id"],
-    }
-
-
-# ---------------------------------------------------------------------------
 # Tool: search_products
 # ---------------------------------------------------------------------------
-
-
-class CeleiroSearchParams(BaseModel):
-    min: float | None = Field(None, description="Minimum price filter")
-    max: float | None = Field(None, description="Maximum price filter")
-    em_oferta: bool | None = Field(None, description="On sale only")
-    departamento: int | None = Field(None, description="Department ID")
-    secao: int | None = Field(None, description="Section ID")
-    orderby: CeleiroOrderBy | None = Field(None, description="Sort order")
-    only_available: bool = Field(True, description="Hide out-of-stock products")
 
 
 @mcp.tool()
@@ -225,28 +146,22 @@ async def search_products(
     brasao_department_id: str | None = None,
     brasao_min_price: float | None = None,
     brasao_max_price: float | None = None,
-    # --- Celeiro params ---
-    celeiro_params: CeleiroSearchParams | None = None,
-) -> list[BrasaoProduct] | list[CeleiroProduct]:
+) -> list[BrasaoProduct]:
     """Searches for products at a supermarket by keyword.
 
-    Supported supermarkets: "brasao", "celeiro"
+    Supported supermarkets: "brasao"
 
     Args:
-        supermarket: Which supermarket to search — "brasao" or "celeiro".
+        supermarket: Which supermarket to search — currently only "brasao".
         query: Search term (e.g. "cafe", "arroz integral").
 
-        Brasão-specific args (ignored for celeiro):
+        Brasão-specific args:
             brasao_store_id: Store ID (default "1" = Brasão Avenida).
             brasao_page: Page number (default 1).
             brasao_page_size: Results per page, max 50 (default 20).
             brasao_sort_by: RELEVANCE | PRICE_ASC | PRICE_DESC | NAME_ASC | NAME_DESC.
             brasao_department_id: Restrict to a department.
             brasao_min_price / brasao_max_price: Price range filter.
-
-        Celeiro-specific args (ignored for brasao):
-            celeiro_params: CeleiroSearchParams with min/max price, em_oferta,
-                            departamento, secao, orderby, only_available.
     """
     if supermarket == "brasao":
         price_filter = None
@@ -294,89 +209,7 @@ async def search_products(
         )
         return products
 
-    if supermarket == "celeiro":
-        cp = celeiro_params or CeleiroSearchParams()
-        headers = await _celeiro_headers()
-        async with httpx.AsyncClient() as client:
-            resp = await client.get(
-                _CELEIRO_SEARCH_URL.format(termo=query),
-                headers=headers,
-                params={
-                    "min": cp.min,
-                    "max": cp.max,
-                    "em_oferta": cp.em_oferta,
-                    "departamento": cp.departamento,
-                    "secao": cp.secao,
-                    "orderby": cp.orderby,
-                },
-            )
-        body = resp.json()
-        if "data" not in body or "produtos" not in body["data"]:
-            logger.error(f"[celeiro] unexpected response for search '{query}'")
-            return []
-        items = [
-            _celeiro_parse_product(item)
-            for item in body["data"]["produtos"]
-            if not cp.only_available or item.get("disponivel")
-        ]
-        filtered = _celeiro_fuzzy_filter(items, query.split())
-        logger.info(f"[celeiro] search '{query}': {len(filtered)} results")
-        return filtered
-
     _not_supported(supermarket, "search_products")
-
-
-# ---------------------------------------------------------------------------
-# Tool: get_offers
-# ---------------------------------------------------------------------------
-
-
-@mcp.tool()
-async def get_offers(
-    supermarket: Supermarket,
-    product_name: str = "",
-    only_available: bool = True,
-) -> list[CeleiroProduct]:
-    """Fetches all products currently on offer, paginating through every page.
-
-    Supported supermarkets: "celeiro"
-
-    Args:
-        supermarket: Which supermarket to query. Currently only "celeiro" is supported.
-        product_name: Optional keyword filter (case-insensitive). Leave empty for all offers.
-        only_available: Hide out-of-stock products (default True).
-    """
-    if supermarket == "celeiro":
-        headers = await _celeiro_headers()
-        all_products: list[CeleiroProduct] = []
-        page = 1
-        while True:
-            async with httpx.AsyncClient() as client:
-                resp = await client.get(
-                    _CELEIRO_OFFERS_URL, headers=headers, params={"page": page}
-                )
-            body = resp.json()
-            if not body.get("success") or "data" not in body:
-                logger.error(f"[celeiro] get_offers page {page}: unexpected response")
-                break
-            total_pages = body.get("paginator", {}).get("total_pages", 1)
-            rebuilt = [
-                _celeiro_parse_product(item)
-                for item in body["data"]
-                if not only_available or item.get("disponivel")
-            ]
-            all_products.extend(rebuilt)
-            logger.info(f"[celeiro] get_offers: page {page}/{total_pages}")
-            if page >= total_pages:
-                break
-            page += 1
-        keyword = product_name.strip().lower()
-        if keyword:
-            all_products = [p for p in all_products if keyword in p.nome.lower()]
-        logger.info(f"[celeiro] get_offers: returning {len(all_products)} offers")
-        return all_products
-
-    _not_supported(supermarket, "get_offers")
 
 
 # ---------------------------------------------------------------------------
