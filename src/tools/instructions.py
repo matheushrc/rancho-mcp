@@ -18,7 +18,8 @@ tire marca, adjetivos e peso.
 - Use o nome do catálogo: bolacha é biscoito, sabão em pó é detergente em pó, papel sanitário é \
 papel higiênico, farinha de tapioca é tapioca. Não conclua que o produto não existe sem ter \
 tentado.
-- Procure outros tamanhos do mesmo produto e compare o preço por unidade{comparacao}.
+- Procure outros tamanhos do mesmo produto e compare o preço por unidade{comparacao}. Antes, \
+converta as quantidades para a mesma unidade (1 KG = 1000 G, 1 LT = 1000 ML).
 - Confira o nome e o `department` antes de escolher e não confie no topo de uma busca ordenada \
 por preço.
 """
@@ -33,9 +34,7 @@ BRASAO_INSTRUCTIONS = _BUSCA.format(comparacao="") + "\n" + _CARRINHO
 
 RANCHO_INSTRUCTIONS = (
     "Informe o mercado no parâmetro `supermarket` das tools que o pedem.\n\n"
-    + _BUSCA.format(
-        comparacao=" com `calculate_ratio`, só quando as unidades diferirem"
-    )
+    + _BUSCA.format(comparacao=" com `calculate_ratio`, quando os tamanhos diferirem")
     + "\n"
     + _CARRINHO
 )
