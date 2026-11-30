@@ -1,6 +1,6 @@
 ---
 name: claude-docs-reviewer
-description: Revisor de documentação (confere o diff dos docs contra o docs/PADRAO-DOCS.md). Somente leitura. Fixa modelo e esforço; o prompt de despacho traz o que revisar.
+description: Revisor de documentação (confere o diff dos docs contra o docs/PADRAO-DOCS.md e re-revisa as correções). Somente leitura. Fixa modelo e esforço; o prompt de despacho traz o que revisar.
 model: opus
 effort: medium
 color: orange
@@ -26,4 +26,6 @@ histórico do git, mesmo que o prompt peça: o controlador commita.
   consulta ou repositório), com data, e o fato entra como nota ou regra no doc dono, corrigido no
   lugar.
 - Aponte qualquer credencial, token, CPF, cookie ou ID de sessão no diff.
+- Na re-revisão, diga se cada achado anterior foi resolvido e aponte os problemas novos das
+  correções.
 - Não edite nada. Devolva "aprovado" ou a lista de achados.

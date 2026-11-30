@@ -131,16 +131,33 @@ respostas, logs ou mensagens de erro.
 
 ## Fluxo com subagentes
 
-- Os agentes `claude-code-implementer`, `claude-code-reviewer` e `claude-code-fixer` (em
-  `.claude/agents/`) fixam o modelo e o esforço de cada papel. Despache-os com `subagent_type` e
-  sem `model` nem `effort` na chamada, pois esses parâmetros sobrescrevem o agente.
-- Para a documentação, há três agentes (mesmo despacho, sem `model` nem `effort`):
-  - `claude-docs-auditor`: audita a estrutura dos docs; `opus`, somente leitura;
-  - `claude-docs-writer`: inclui e edita conteúdo nos docs; `sonnet`, escreve;
-  - `claude-docs-reviewer`: revisa o diff dos docs; `opus`, somente leitura.
+- Os seis agentes de `.claude/agents/` fixam o modelo e o esforço de cada papel. Despache-os com
+  `subagent_type` e sem `model` nem `effort` na chamada, pois esses parâmetros sobrescrevem o
+  agente.
+
+  | Agente                    | Papel                                                         | Modelo   | Escreve |
+  | ------------------------- | ------------------------------------------------------------- | -------- | ------- |
+  | `claude-code-implementer` | tarefas de plano e mudanças de código não triviais            | `sonnet` | sim     |
+  | `claude-code-reviewer`    | revisa o diff de código e re-revisa as correções              | `opus`   | não     |
+  | `claude-code-fixer`       | corrige os achados da revisão de código                       | `opus`   | sim     |
+  | `claude-docs-auditor`     | audita a estrutura dos docs (pastas e arquivos)               | `opus`   | não     |
+  | `claude-docs-writer`      | inclui e edita conteúdo nos docs e corrige os achados de docs | `sonnet` | sim     |
+  | `claude-docs-reviewer`    | revisa o diff dos docs e re-revisa as correções               | `opus`   | não     |
+
+- O conteúdo de `docs/` e do `README.md` é escrito pelo `claude-docs-writer`, não pelo
+  controlador. O controlador reúne os fatos verificados, com fonte e data, e os passa no prompt.
+  `CLAUDE.md` e `.claude/agents/` ficam com o controlador.
+- Ciclo de código: `claude-code-implementer` → `claude-code-reviewer` → `claude-code-fixer`, com a
+  tarefa original e os achados → re-revisão. Repita até o revisor aprovar.
+- Ciclo de docs: `claude-docs-auditor`, só quando a tarefa cria, move ou reorganiza arquivos de
+  docs → `claude-docs-writer` → `claude-docs-reviewer` → `claude-docs-writer`, com os achados →
+  re-revisão. Repita até o revisor aprovar.
+- A correção e a re-revisão continuam o mesmo agente pelo `SendMessage`, que mantém o contexto; um
+  despacho novo começa do zero.
+- Antes de repassar os achados, o controlador confere os que dependem de um fato do código ou da
+  API e manda o fato verificado junto. Achado fora do escopo só é mencionado ao autor.
 - O subagente não commita. Operações de controle de versão (mover, remover, commitar) ficam com o
-  controlador, antes ou depois do despacho. Depois do despacho, o controlador confere o estado real
-  (arquivos alterados e saída dos comandos), sem confiar só no relatório, e envia à revisão as
-  mudanças ainda não commitadas. Só commita depois que a revisão e as correções dos achados
-  terminarem.
+  controlador, antes ou depois do despacho. Depois de cada despacho, o controlador confere o estado
+  real (arquivos alterados e saída dos comandos), sem confiar só no relatório, e envia à revisão as
+  mudanças ainda não commitadas. Só commita depois que a revisão aprovar.
 - Os agentes só valem após reiniciar a sessão.

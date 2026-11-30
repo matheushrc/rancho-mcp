@@ -1,6 +1,6 @@
 ---
 name: claude-docs-writer
-description: Documentador do projeto (inclui ou edita conteúdo em docs/ e README.md seguindo o docs/PADRAO-DOCS.md). Escreve. Fixa modelo e esforço; o prompt de despacho traz o que registrar.
+description: Documentador do projeto (inclui ou edita conteúdo em docs/ e README.md seguindo o docs/PADRAO-DOCS.md, e corrige os achados da revisão de docs). Escreve. Fixa modelo e esforço; o prompt de despacho traz o que registrar.
 model: sonnet
 effort: high
 color: green
@@ -25,4 +25,5 @@ histórico do git, mesmo que o prompt peça: o controlador commita.
   data absoluta e a fonte por papel (autor, consulta ou repositório), sem nome de pessoa.
   Complemento seu vem de medição ou fica marcado como inferência.
 - Credenciais, tokens, CPF, cookies e IDs de sessão nunca entram nos docs: use placeholders.
+- Na correção de achados, mude só os trechos apontados; não reescreva o resto.
 - Ao terminar, liste os arquivos e seções alterados e os fatos que ficaram como inferência.
