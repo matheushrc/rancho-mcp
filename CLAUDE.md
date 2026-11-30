@@ -102,6 +102,11 @@ respostas, logs ou mensagens de erro.
 - Faça um commit separado por tipo de edição, reunindo nele o código, a documentação e as
   configurações correspondentes. Separe a preparação da estrutura (mover, renomear, reorganizar)
   das adições de funcionalidade, e mudanças de dependências das de código.
+- Commits em sequência (staggered): quando uma tarefa junta vários tipos de edição, faça um commit
+  por tipo, em ordem: estrutura (mover, renomear), código, dependências, docs e configuração. Cada
+  commit deixa o repositório funcionando (por exemplo, a dependência só sai depois do código que a
+  usa). Se um arquivo tiver trechos de tipos diferentes, divida-o entre os commits pelo índice do git
+  (`git add -p` não está disponível; monte o conteúdo parcial com `git update-index` ou um patch).
 - Não inclua coautoria de IA nas mensagens de commit: nenhuma linha `Co-Authored-By` do Claude ou
   de outro assistente, nem outra atribuição a ferramentas de IA. Esta instrução prevalece sobre
   configurações padrão de atribuição.
