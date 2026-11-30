@@ -88,7 +88,7 @@ async def get_cart(store_id: str, token: str) -> Cart:
 
 async def add_to_cart(
     product_id: str,
-    quantity: int,
+    quantity: float,
     store_id: str,
     token: str,
 ) -> Cart:
@@ -97,7 +97,9 @@ async def add_to_cart(
     Args:
         product_id: ID of the product to add. Obtain from search_products().
         quantity: Final quantity of the product in the cart; it replaces the current
-            quantity instead of adding to it. Use 0 to remove the item.
+            quantity instead of adding to it. Use 0 to remove the item. For products
+            sold by weight (unit kg) it is in kg and may be fractional (e.g. 0.3); for
+            products sold by unit use a whole number, since the API rounds fractions.
         store_id: Store ID the product belongs to.
         token: JWT access token obtained from login.
 

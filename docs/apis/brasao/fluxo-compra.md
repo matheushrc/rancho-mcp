@@ -5,8 +5,8 @@ operações capturadas e das suas descrições; não foi refeita de ponta a pont
 operação ficam no arquivo indicado.
 
 1. Login: `login` ([auth.md](auth.md)).
-2. Itens: `AddOrUpdateCartItem`, e `SetCartItemRemarks` para observação por item
-   ([carrinho.md](carrinho.md)).
+2. Itens: `AddOrUpdateCartItemV2` (ou `AddOrUpdateCartItem`, só com quantidade inteira), e
+   `SetCartItemRemarks` para observação por item ([carrinho.md](carrinho.md)).
 3. Conferência: `Cart` ([carrinho.md](carrinho.md)).
 4. Entrega ou retirada: `CartDeliveryTypes` e `SaveCartDeliveryType`
    ([checkout.md](checkout.md)).

@@ -1,18 +1,24 @@
 # Brasão: carrinho
 
-Operações capturadas no navegador durante uma navegação autenticada. Exigem token.
+Operações capturadas no navegador durante uma navegação autenticada, e a `AddOrUpdateCartItemV2`,
+que vem do texto do app. Exigem token.
 
-> Validação de 29/11/2026 (fonte: consulta): cada operação deste arquivo, enviada sem token, passa pela validação do gateway e
+> Validação de 29/11/2026 (fonte: consulta): cada operação deste arquivo, exceto
+> `AddOrUpdateCartItemV2`, enviada sem token, passa pela validação do gateway e
 > devolve `UNAUTHENTICATED`; um campo ou argumento inexistente devolveria 400 `invalid query`.
-> A execução autenticada foi refeita só para `AddOrUpdateCartItem` e `Cart`; ver a nota da
-> mutation.
-> Os argumentos das operações deste arquivo batem com os do app (fonte: repositório, 29/11/2026).
+> A execução autenticada foi refeita só para `AddOrUpdateCartItem` e `Cart`; ver a nota de cada
+> operação.
+> Os argumentos das operações deste arquivo, exceto `AddOrUpdateCartItemV2`, batem com os do app
+> (fonte: repositório, 29/11/2026).
 
 ---
 
 ## AddOrUpdateCartItem (mutation)
 
-Adiciona ou atualiza um item no carrinho. Esta é a mutation real usada pelo site.
+Adiciona ou atualiza um item no carrinho. Esta é a mutation real usada pelo site. O `quantity` é
+`Int`: não há como pôr peso fracionado por ela (um produto por kg com `quantity: 1` põe 1 kg).
+Para fração, use [`AddOrUpdateCartItemV2`](#addorupdatecartitemv2-mutation) (fonte: consulta
+autenticada, 30/11/2026).
 
 > Validação de 29/11/2026 (fonte: consulta autenticada): `quantity` é a quantidade final
 > do item e substitui a atual (item com 1, enviado `quantity: 2`, ficou com 2). `quantity: 0`
@@ -105,6 +111,73 @@ mutation AddOrUpdateCartItem($data: AddOrUpdateCartItemInput!) {
   "data": {
     "productId": "23408",
     "quantity": 1,
+    "storeId": "1"
+  }
+}
+```
+
+---
+
+## AddOrUpdateCartItemV2 (mutation)
+
+Adiciona ou atualiza um item no carrinho, com `quantity` fracionado. É a mutation que o
+`add_to_cart` deste repositório usa e a que serve para peso fracionado em produto vendido por kg.
+Origem: o texto do app, em [operacoes-app.graphql](operacoes-app.graphql) (mutation
+`AddOrUpdateCartItemV2`, que seleciona só `__typename` e `cartItem { __typename id }`; fonte:
+repositório, 30/11/2026).
+
+> Validação de 30/11/2026 (fonte: consulta autenticada):
+>
+> - `quantity` é a quantidade final do item e substitui a atual. `quantity: 0` remove o item: a
+>   resposta traz `cartItem: null`, sem erro.
+> - Produto vendido por kg (no catálogo, `unitOfMeasurement.abbreviation` `kg`, com
+>   `initialWeight` e `incrementalWeight`, por exemplo 0.2 e 0.1): `quantity: 0.3` fica 0.3 no
+>   carrinho e é cobrado por kg. Um valor fora do incremento (0.35) também é aceito como está.
+> - Produto vendido por unidade: `quantity: 12.5` virou 13 no carrinho.
+> - A query `Cart` devolve `quantity` fracionado (0.3) para item por kg.
+> - `product.weighable` vem `null` inclusive para produtos por kg: não serve para distinguir.
+>   Use `unitOfMeasurement.abbreviation` do catálogo ([catalogo.md](catalogo.md)).
+
+**Input Type:** `AddOrUpdateShowcaseCartItemInput`
+
+| Campo       | Tipo                                                     |
+| ----------- | -------------------------------------------------------- |
+| `productId` | não lido do schema (aceitou string)                      |
+| `quantity`  | número que aceita fração (tipo exato não lido do schema) |
+| `storeId`   | não lido do schema (aceitou string)                      |
+
+O input aceitou estes três campos, os mesmos da V1 (fonte: consulta autenticada, 30/11/2026).
+Obrigatoriedade e tipos não foram lidos do schema.
+
+**Retorno:** `AddOrUpdateShowcaseCartItemResponse`, com `cartItem` do tipo `ShowcaseCartItem`.
+
+| Seleção em `cartItem` | Resultado |
+| --- | --- |
+| `id`, `quantity`, `price`, `discount`, `remarks`, `acceptSimilar`, `product { name }`, `product { weighable }` | aceita |
+| `product { id }`, `product { modelId }`, `product { unitOfMeasurement { ... } }` | HTTP 400 `invalid query` |
+
+A seleção da V1 (com `product { id modelId ... unitOfMeasurement }`) não serve na V2.
+
+**Mutation de exemplo** (seleção mínima executada em 30/11/2026, a que o `add_to_cart` usa):
+
+```graphql
+mutation AddOrUpdateCartItemV2($data: AddOrUpdateShowcaseCartItemInput!) {
+  addOrUpdateCartItemV2(data: $data) {
+    cartItem {
+      id
+      quantity
+    }
+  }
+}
+```
+
+**Variáveis de Exemplo:**
+
+```json
+{
+  "data": {
+    "productId": "<product-id>",
+    "quantity": 0.3,
     "storeId": "1"
   }
 }

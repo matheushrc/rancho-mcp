@@ -36,7 +36,9 @@ class CartItem(BaseModel):
     id: str = Field(..., description="Cart item ID")
     product_id: str = Field(..., description="Product ID")
     name: str = Field(..., description="Product name")
-    quantity: int = Field(..., description="Quantity in cart")
+    quantity: float = Field(
+        ..., description="Quantity in cart (kg for weighed products)"
+    )
     price: float = Field(..., description="Unit price")
     discount: float | None = Field(None, description="Item discount")
 

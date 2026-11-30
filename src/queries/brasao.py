@@ -99,30 +99,12 @@ class BrasaoQueries:
         }
     """)
 
-    ADD_OR_UPDATE_CART_ITEM = textwrap.dedent("""
-        mutation AddOrUpdateCartItem($data: AddOrUpdateCartItemInput!) {
-          addOrUpdateCartItem(data: $data) {
+    ADD_OR_UPDATE_CART_ITEM_V2 = textwrap.dedent("""
+        mutation AddOrUpdateCartItemV2($data: AddOrUpdateShowcaseCartItemInput!) {
+          addOrUpdateCartItemV2(data: $data) {
             cartItem {
               id
               quantity
-              price
-              discount
-              remarks
-              product {
-                id
-                modelId
-                name
-                slug
-                image
-                price
-                priceWithDiscount
-                discount
-                brand
-                department
-                stock
-                weighable
-                unitOfMeasurement { name abbreviation }
-              }
             }
           }
         }

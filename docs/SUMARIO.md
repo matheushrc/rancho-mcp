@@ -51,10 +51,11 @@ Gerado por `scripts/docs_sumario.py`; não edite à mão. Leia o trecho com Read
 
 ## docs/apis/brasao/carrinho.md — Brasão: carrinho
 
-- `1-323` Brasão: carrinho
-  - `13-113` AddOrUpdateCartItem (mutation)
-  - `115-284` Cart (query)
-  - `286-323` SetCartItemRemarks (mutation)
+- `1-396` Brasão: carrinho
+  - `16-119` AddOrUpdateCartItem (mutation)
+  - `121-186` AddOrUpdateCartItemV2 (mutation)
+  - `188-357` Cart (query)
+  - `359-396` SetCartItemRemarks (mutation)
 
 ## docs/apis/brasao/catalogo.md — Brasão: catálogo
 

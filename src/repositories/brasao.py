@@ -325,7 +325,7 @@ async def get_cart(store_id: str, token: str) -> Cart:
 
 
 async def add_or_update_cart_item(
-    product_id: str, quantity: int, store_id: str, token: str
+    product_id: str, quantity: float, store_id: str, token: str
 ) -> None:
     """Define a quantidade do produto no carrinho; 0 remove o item."""
     variables = {
@@ -335,7 +335,9 @@ async def add_or_update_cart_item(
             "storeId": store_id,
         }
     }
-    data = await _graphql(BrasaoQueries.ADD_OR_UPDATE_CART_ITEM, variables, token=token)
+    data = await _graphql(
+        BrasaoQueries.ADD_OR_UPDATE_CART_ITEM_V2, variables, token=token
+    )
     _raise_on_errors(data, "add_to_cart")
     logger.info(
         f"add_to_cart: product {product_id} x{quantity} added to store {store_id} cart"
