@@ -4,6 +4,8 @@ Encartes, receitas, páginas institucionais, links e notificações. Consultas p
 token, que o MCP ainda não usa.
 
 > Validação de 29/11/2026 (fonte: consulta): as oito consultas abaixo, rodadas como estão escritas, devolvem dados.
+>
+> `ecommerceFlyers`, `dynamicForms`, `ecommercePages`, `hasProductsOffersClub` e `featuredLinks` só existem no site; o app não as tem (fonte: repositório, 29/11/2026).
 
 ## ecommerceFlyers
 
@@ -37,8 +39,12 @@ Lista receitas disponíveis.
 
 | Argumento   | Tipo     | Obrigatório |
 | ----------- | -------- | ----------- |
-| `storeSlug` | `String` | Não         |
+| `storeId`   | `ID`     | Não\*       |
+| `storeSlug` | `String` | Não\*       |
+| `page`      | `Int`    | Não         |
 | `pageSize`  | `Int`    | Não         |
+
+\*Um dos dois é obrigatório: sem nenhum, a API responde `Field storeId or storeSlug is required` (fonte: consulta, 29/11/2026). O site usa `storeSlug`; o app usa `storeId`.
 
 ```graphql
 query {

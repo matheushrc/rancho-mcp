@@ -5,13 +5,15 @@ mora num só arquivo.
 
 | Arquivo | Conteúdo | Token |
 | --- | --- | --- |
-| [catalogo.md](catalogo.md) | `stores`, `store` (departamentos), `ecommerceProducts`, tipos e exemplos cURL | não |
+| [catalogo.md](catalogo.md) | `stores`, `store` (departamentos), `ecommerceProducts`, `ecommerceProduct`, tipos e exemplos cURL | não |
 | [conteudo.md](conteudo.md) | encartes, receitas, formulários, páginas, links em destaque e notificações | não |
 | [auth.md](auth.md) | `login` | não |
 | [carrinho.md](carrinho.md) | `AddOrUpdateCartItem`, `Cart` e `SetCartItemRemarks` | sim |
 | [checkout.md](checkout.md) | entrega, retirada, pagamento, observações e `CreateCartOrder` | sim |
 | [pedidos.md](pedidos.md) | `CancelOrder`, que não cancela com o usuário cliente | sim |
+| [listas.md](listas.md) | listas de compras (só no app): 9 operações | sim |
 | [fluxo-compra.md](fluxo-compra.md) | ordem das operações de uma compra | — |
+| [operacoes-app.graphql](operacoes-app.graphql) | operações e fragments do app, texto extraído | — |
 
 As operações supostas da primeira exploração (`addItemToCart`, `deliverySlots`, `createOrder` e
 outras) não existem na API e estão arquivadas em
@@ -45,6 +47,7 @@ POST https://fed-gateway.mercafacil.com/graphql
 
 ## Notas
 
+- **Site e app** compartilham o gateway. O site é um app Next.js único da Mercafacil para todos os mercados, com rotas `[lang]/[tenant]/[store]` e 38 operações nos 55 chunks (fonte: repositório, 29/11/2026). O app tem mais operações: [operacoes-app.graphql](operacoes-app.graphql).
 - **Introspection desabilitada**: `__schema` devolve `introspection has been disabled` (fonte: consulta, 29/11/2026).
 - **Autenticação**: Operações de carrinho, pedidos e dados do consumidor requerem JWT no header `Authorization: Bearer <token>`
 - **Sessão via Cookie** (não verificado): O site também usa cookies para manter sessão; para automação, capture o cookie `next-auth.session-token`

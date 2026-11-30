@@ -6,6 +6,7 @@ Operações capturadas no navegador durante uma navegação autenticada. Exigem 
 > devolve `UNAUTHENTICATED`; um campo ou argumento inexistente devolveria 400 `invalid query`.
 > A execução autenticada foi refeita só para `AddOrUpdateCartItem` e `Cart`; ver a nota da
 > mutation.
+> Os argumentos das operações deste arquivo batem com os do app (fonte: repositório, 29/11/2026).
 
 ## AddOrUpdateCartItem (mutation)
 

@@ -2,9 +2,9 @@
 
 Operações sobre pedidos já criados. Exigem token.
 
-> Validação de 29/11/2026 (fonte: consulta): cada operação deste arquivo, enviada sem token, passa pela validação do gateway e
+> Validação de 29/11/2026 (fonte: consulta): `CancelOrder` com `orderId`, enviada sem token, passa pela validação do gateway e
 > devolve `UNAUTHENTICATED`; um campo ou argumento inexistente devolveria 400 `invalid query`.
-> A execução autenticada não foi refeita.
+> O argumento `description` e a execução autenticada não foram testados.
 
 ## CancelOrder (mutation)
 
@@ -14,9 +14,12 @@ como ser desfeito pela API.
 
 **Argumentos:**
 
-| Campo     | Tipo  | Obrigatório |
-| --------- | ----- | ----------- |
-| `orderId` | `ID!` | **Sim**     |
+| Campo         | Tipo     | Obrigatório |
+| ------------- | -------- | ----------- |
+| `orderId`     | `ID!`    | **Sim**     |
+| `description` | `String` | Não         |
+
+`description` é enviado pelo app (fonte: repositório, 29/11/2026; não testado). Inferência: é o motivo do cancelamento.
 
 **Mutation Completa:**
 
@@ -33,7 +36,7 @@ mutation CancelOrder($orderId: ID!) {
 
 ```json
 {
-  "orderId": "15927"
+  "orderId": "<order-id>"
 }
 ```
 

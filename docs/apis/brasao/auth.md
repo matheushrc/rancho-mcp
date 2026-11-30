@@ -4,7 +4,7 @@ Login com CPF e senha. O `accessToken` devolvido vai nas outras operações aute
 `Authorization: Bearer <token>`. É a mutation da tool `login`, com o texto em
 `src/queries/brasao.py` (`BrasaoQueries.LOGIN`).
 
-> Validação de 29/11/2026 (fonte: consulta): não executada, para não fazer login com credencial real.
+> Validação de 29/11/2026 (fonte: consulta autenticada): `login` executado com a credencial do autor, devolve o `accessToken`.
 
 ## login (mutation)
 
@@ -14,6 +14,9 @@ Realiza login do usuário e retorna token JWT.
 | ---------- | --------- | ----------- |
 | `username` | `String!` | **Sim**     |
 | `password` | `String!` | **Sim**     |
+| `push`     | `Push`    | Não         |
+
+`push` é enviado pelo app (fonte: repositório, 29/11/2026; não testado). O MCP não o usa.
 
 **Headers de resposta importantes:**
 

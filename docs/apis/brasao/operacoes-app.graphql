@@ -1,0 +1,3789 @@
+# Operações GraphQL do app Android do Brasão
+#
+# Fonte: repositório, extraído em 29/11/2026 do bundle Hermes (assets/index.android.bundle) do
+# app inovatech.mercafacil.brasao.supmercados, versão 3005.1.0, puxado do aparelho do autor com adb.
+# 191 operações (113 queries e 78 mutations) e 25 fragments, em ordem alfabética, normalizados
+# pelo parser do graphql-core; os comentários do código original não foram mantidos.
+#
+# Conferência: o texto deste arquivo só foi enviado ao gateway nas operações de lista (ver
+# listas.md). As que têm doc .md foram consultadas com o texto de lá; as outras não foram
+# consultadas. CreateCartOrder envia o pedido de verdade: nunca a execute (ver CLAUDE.md e pedidos.md).
+
+mutation AcceptGameOptin($gameCampaignId: String!, $imei: String!) {
+  acceptGameOptin(gameCampaignId: $gameCampaignId, imei: $imei) {
+    id
+  }
+}
+
+mutation AcceptRaffleOptin($raffleId: ID!, $imei: String) {
+  acceptRaffleOptin(raffleId: $raffleId, imei: $imei) {
+    _id
+  }
+}
+
+mutation ActivateAllUserSales {
+  activateAllUserSales {
+    success
+    activatedCount
+    error
+  }
+}
+
+mutation ActivateBenefit($benefitWalletId: String!, $active: Boolean!) {
+  activateBenefitInWallet(benefitWalletId: $benefitWalletId, active: $active) {
+    benefitId
+    error
+    message
+    status
+  }
+}
+
+mutation ActivateSale($id: ID!) {
+  activateSale(_id: $id)
+}
+
+mutation ActivateUserCashback($amount: Float) {
+  activateUserCashback(amount: $amount) {
+    activated_amount
+    inactivated_amount
+  }
+}
+
+mutation AddBenefitToWallet($code: String!) {
+  addBenefitToWallet(code: $code) {
+    error
+    message
+    status
+    benefitId
+    walletBenefitId
+  }
+}
+
+mutation AddComboToCart($addComboToCartId: String!, $storeId: String!) {
+  addComboToCart(id: $addComboToCartId, storeId: $storeId) {
+    message
+  }
+}
+
+mutation AddItemToClubShoppingLists($clubShoppingListIds: [ID!]!, $name: String!) {
+  addItemToClubShoppingLists(
+    clubShoppingListIds: $clubShoppingListIds
+    name: $name
+  ) {
+    success
+  }
+}
+
+mutation AddOrUpdateCartItem($data: AddOrUpdateCartItemInput!) {
+  addOrUpdateCartItem(data: $data) {
+    __typename
+    cartItem {
+      __typename
+      id
+      quantity
+      price
+      discount
+      acceptSimilar
+      remarks
+      variant {
+        id
+        percentage
+        name
+        default
+      }
+      product {
+        ...MinProductFragment
+      }
+    }
+  }
+}
+
+mutation AddOrUpdateCartItemV2($data: AddOrUpdateShowcaseCartItemInput!) {
+  addOrUpdateCartItemV2(data: $data) {
+    __typename
+    cartItem {
+      __typename
+      id
+    }
+  }
+}
+
+mutation AddOrderItemsToCart($id: String!) {
+  addOrderItemsToCart(id: $id) {
+    changedReBuyItems {
+      __typename
+      ... on RemovedCartItemChange {
+        product {
+          name
+        }
+      }
+      ... on UpdatedCartItemChange {
+        product {
+          name
+        }
+        updates {
+          __typename
+          ... on QuantityCartItemUpdate {
+            fromQuantity
+            toQuantity
+          }
+          ... on PriceCartItemUpdate {
+            fromPrice
+            toPrice
+          }
+        }
+      }
+    }
+  }
+}
+
+mutation AddRecipeToCart($id: String!, $storeId: String!) {
+  addRecipeToCart(id: $id, storeId: $storeId) {
+    message
+  }
+}
+
+mutation AddShoppingListToCart($shoppingListId: String!, $storeId: String!) {
+  addShoppingListToCart(shoppingListId: $shoppingListId, storeId: $storeId) {
+    success
+  }
+}
+
+mutation AddUserPushToken($pushToken: String!, $oldPushToken: String) {
+  addUserPushToken(pushToken: $pushToken, oldPushToken: $oldPushToken) {
+    message
+  }
+}
+
+query Addresses {
+  address_list: me {
+    id
+    addresses {
+      id
+      postalCode
+      street
+      neighborhood
+      number
+      complement
+      type
+      city {
+        id
+        name
+        state {
+          federativeUnit
+        }
+      }
+      coordinates {
+        lat
+        lng
+      }
+      main
+    }
+  }
+}
+
+query AllPaymentMethods($storeId: ID!) {
+  cartOnlinePaymentMethods(storeId: $storeId) {
+    paymentMethods {
+      id
+      installments
+      name
+      paymentBeforeOrder
+      saveCardEnabled
+    }
+    savedCards {
+      id
+      brand
+      expirationDate
+      cardNumber
+      image
+    }
+  }
+  cartOfflinePaymentMethods(storeId: $storeId) {
+    paymentMethods {
+      id
+      name
+      image
+      message
+      acceptChange
+    }
+  }
+}
+
+mutation AppActivateVoucher($id: String, $unitId: String!, $walletId: String) {
+  appActivateVoucher(_id: $id, unit_id: $unitId, walletId: $walletId) {
+    message
+  }
+}
+
+query AppActiveVoucher($includePrize: Boolean) {
+  appActiveVoucher(includePrize: $includePrize) {
+    ...VoucherFragment
+  }
+}
+
+mutation AppAnswerSingleQuestion($input: AppAnswerSingleQuestionInput!) {
+  appAnswerSingleQuestion(input: $input)
+}
+
+mutation AppCancelActiveVoucher($walletId: String) {
+  appCancelActiveVoucher(walletId: $walletId) {
+    message
+  }
+}
+
+query AppCommunities {
+  appCommunities {
+    id
+    appTitle
+    appDescription
+    icon
+    bannerUrl
+  }
+}
+
+query AppCommunity($id: ID!) {
+  appCommunity(id: $id) {
+    ...AppCommunityDetailFragment
+  }
+}
+
+query AppCommunityPosts($communityId: ID!) {
+  appCommunityPosts(communityId: $communityId) {
+    ...AppCommunityPostFragment
+  }
+}
+
+mutation AppCompleteSurvey($input: AppCompleteSurveyInput!) {
+  appCompleteSurvey(input: $input)
+}
+
+query AppCurrentPoints($pageSize: Int!, $page: Int!) {
+  appCurrentPoints(pageSize: $pageSize, page: $page) {
+    page
+    records
+    items {
+      date
+      points
+    }
+  }
+}
+
+query AppDynamicConsumerAttributes {
+  appDynamicConsumerAttributes {
+    legal {
+      ...DynamicAtributeFragment
+    }
+    natural {
+      ...DynamicAtributeFragment
+    }
+  }
+}
+
+query AppGameDetails($gameCampaignId: String!) {
+  appGameDetails(gameCampaignId: $gameCampaignId) {
+    id
+    prizeName
+    type
+    campaignNumber
+    startParticipateDate
+    endAccumulateDate
+    endParticipateDate
+    endRescueDate
+    status
+    bannerUrl
+    minimumPurchaseValue
+    rulesUrl
+    isOptinAccepted
+    availableShots
+  }
+}
+
+mutation AppGeocode($appGeocodeInput: AppGeocodeInput!) {
+  appGeocode(appGeocodeInput: $appGeocodeInput) {
+    address {
+      street
+      streetId
+      number
+      neighborhood
+      neighborhoodId
+      city
+      cityId
+      state
+      stateCode
+      stateId
+      country
+      countryCode
+      countryId
+      postalCode
+      lat
+      lng
+      formattedAddress
+    }
+    errors {
+      errorType
+      providerErrors {
+        message
+        providerName
+      }
+      message
+    }
+    metaInformation {
+      origin
+      providerName
+    }
+    hashId
+  }
+}
+
+query AppGetSurveyPublicDetails($surveyId: String, $shortcode: String, $unitId: String) {
+  appGetSurveyPublicDetails(
+    surveyId: $surveyId
+    shortcode: $shortcode
+    unitId: $unitId
+  ) {
+    id
+    titleForConsumer
+    descriptionForConsumer
+  }
+}
+
+query AppHighlightedOffer($type: HighlightedOfferType, $unitErpId: String, $appHighlightedOfferId: String) {
+  appHighlightedOffer(
+    type: $type
+    unitErpId: $unitErpId
+    id: $appHighlightedOfferId
+  ) {
+    ...HighlightFragment
+  }
+}
+
+query AppListGamePrizes($gameCampaignId: String!, $page: Int!, $pageSize: Int!) {
+  appListGamePrizes(
+    gameCampaignId: $gameCampaignId
+    page: $page
+    pageSize: $pageSize
+  ) {
+    calendarPrizes {
+      id
+      description
+      type
+      value
+      imageUrl
+    }
+    page
+    records
+  }
+}
+
+query AppMenuButtons($storeId: String, $unitId: String, $ecommerce: Boolean, $club: Boolean, $buttonType: ButtonType) {
+  appMenuButtons(
+    storeId: $storeId
+    unitId: $unitId
+    ecommerce: $ecommerce
+    club: $club
+    buttonType: $buttonType
+  ) {
+    club
+    ecommerce
+    flagText
+    icon
+    iconType
+    link
+    id
+    title
+    type
+    fetchCustomUrl
+    deepLink {
+      appStoreUrl
+      deepLinkUrl
+      playStoreUrl
+    }
+  }
+}
+
+query AppPoints {
+  appPoints {
+    total
+    available_points
+    next_expiration {
+      date
+      value
+    }
+    is_locked
+  }
+}
+
+query AppPointsHistory($pageSize: Int!, $page: Int!) {
+  appPointsHistory(pageSize: $pageSize, page: $page) {
+    page
+    records
+    items {
+      date
+      money
+      points
+      type
+      unit {
+        name
+      }
+    }
+  }
+}
+
+query AppSaleDetails($appSaleId: ID!) {
+  appSale(id: $appSaleId) {
+    id
+    name
+    activated
+    activated_at
+    activatable
+    favorited
+    group_id
+    sku
+    additional_points_rate
+    cashback_absolute
+    cashback_percentage
+    discount_percentage
+    discounted_price
+    end_date
+    end_time
+    flash
+    image_url
+    maximum_per_client
+    minimum_per_client
+    measure_unit
+    product_type
+    pay
+    price
+    processing_units {
+      packaging_unit
+      proportional_amount
+      proportional_unit
+      quantity_packaging
+      relative_price
+    }
+    take
+    type
+    requires_non_temp_consumer
+    discount_type
+    quantity_range_start
+    quantity_range_end
+    tag {
+      active
+      image
+    }
+    community {
+      appTitle
+    }
+    trigger_products {
+      sku
+      ean
+      eans
+      name
+      quantity
+      image_url
+    }
+    target_products {
+      sku
+      ean
+      eans
+      name
+      quantity
+      percentage_discount
+      fixed_price
+      image_url
+    }
+    units {
+      _id
+    }
+    personalized
+    shareMessage
+  }
+}
+
+query AppSales($page: Int!, $pageSize: Int!, $unit: String, $personalized: Boolean, $activatable: Boolean, $favorited: Boolean, $isFlash: Boolean, $types: [SalesType], $sortBy: SortingOptions, $search: String, $departmentId: ID, $categoryId: ID, $offersScheduleId: ID, $relatedOffersScheduleId: ID, $campaignId: ID, $relatedCampaignId: ID, $omniCampaignId: ID, $relatedOmniCampaignId: ID, $highlightedOfferId: ID, $relatedHighlightedOfferId: ID, $communityId: ID, $relatedCommunityId: ID, $skus: [String!], $relatedSkus: [String!], $cursor: ID, $ignoreCache: Boolean) {
+  appSales(
+    page: $page
+    pageSize: $pageSize
+    unit: $unit
+    personalized: $personalized
+    activatable: $activatable
+    isFavorited: $favorited
+    isFlash: $isFlash
+    types: $types
+    sortBy: $sortBy
+    search: $search
+    departmentId: $departmentId
+    categoryId: $categoryId
+    offersScheduleId: $offersScheduleId
+    relatedOffersScheduleId: $relatedOffersScheduleId
+    campaignId: $campaignId
+    relatedCampaignId: $relatedCampaignId
+    omniCampaignId: $omniCampaignId
+    relatedOmniCampaignId: $relatedOmniCampaignId
+    highlightedOfferId: $highlightedOfferId
+    relatedHighlightedOfferId: $relatedHighlightedOfferId
+    communityId: $communityId
+    relatedCommunityId: $relatedCommunityId
+    skus: $skus
+    relatedSkus: $relatedSkus
+    cursor: $cursor
+    ignoreCache: $ignoreCache
+  ) {
+    records
+    page
+    nextCursor
+    appSales {
+      ...AppSaleFragment
+    }
+  }
+}
+
+query AppSalesHome($page: Int!, $pageSize: Int!, $unit: String, $personalized: Boolean, $activatable: Boolean, $isFlash: Boolean, $sortBy: SortingOptions, $types: [SalesType], $ignoreCache: Boolean) {
+  appSales(
+    page: $page
+    pageSize: $pageSize
+    unit: $unit
+    personalized: $personalized
+    activatable: $activatable
+    isFlash: $isFlash
+    sortBy: $sortBy
+    types: $types
+    ignoreCache: $ignoreCache
+  ) {
+    records
+    page
+    appSales {
+      ...AppSaleFragment
+    }
+  }
+}
+
+query AppTerms {
+  appTerms {
+    version
+    content
+    type
+    label
+  }
+}
+
+query AppVoucher($appVoucherId: String, $walletId: String) {
+  appVoucher(id: $appVoucherId, walletId: $walletId) {
+    ...VoucherFragment
+  }
+}
+
+query AppVouchers($unit: String!) {
+  appVouchers(unit: $unit) {
+    ...VoucherFragment
+  }
+}
+
+mutation ApplyCartCoupon($storeId: ID!, $coupon: String!) {
+  applyCartCoupon(storeId: $storeId, coupon: $coupon) {
+    couponDiscountValue
+    freeShipping
+  }
+}
+
+query AvailableGeneralAppSales($page: Int!, $pageSize: Int!, $unit: String, $activatable: Boolean) {
+  appSales(
+    page: $page
+    pageSize: $pageSize
+    unit: $unit
+    personalized: false
+    activatable: $activatable
+  ) {
+    records
+  }
+}
+
+query AvailablePersonalizedAppSales($page: Int!, $pageSize: Int!, $unit: String, $activatable: Boolean) {
+  appSales(
+    page: $page
+    pageSize: $pageSize
+    unit: $unit
+    personalized: true
+    activatable: $activatable
+  ) {
+    records
+  }
+}
+
+query BenefitInWallet($benefitWalletId: String!) {
+  benefitInWallet(benefitWalletId: $benefitWalletId) {
+    id
+    appTitle
+    expiresAt
+    active
+    value
+    minimumValue
+    minimumProducts
+    units {
+      name
+    }
+    products {
+      name
+    }
+    activeAt
+    consumedAt
+    promoType
+    minimumTriggerProductsValue
+    segmented
+    isAutoActivated
+  }
+}
+
+mutation CancelOrder($orderId: ID!, $description: String) {
+  cancelOrder(orderId: $orderId, description: $description) {
+    message
+  }
+}
+
+query Carousels($storeId: String!) {
+  store(id: $storeId) {
+    id
+    carousels {
+      name
+      products {
+        ...MinProductFragment
+      }
+      action {
+        ...ActionFragment
+      }
+    }
+  }
+}
+
+query Cart($storeId: ID!) {
+  cart(storeId: $storeId) {
+    id: consumerId
+    uponDeliveryPaymentMethod
+    scheduledDate
+    initialScheduledTime
+    finalScheduledTime
+    onlinePaymentMethod
+    uponDeliveryPaymentMethod
+    deliveryType
+    paymentType
+    receiverName
+    onlinePaymentMethod
+    cardBrand
+    changeFor
+    remarks
+    consumerId
+    storeId
+    shippingType
+    updatedAt
+    cartTotalValue
+    valueOfNonExistentProducts
+    shippingCost
+    deliveryFee
+    pickUpFee
+    couponDiscountValue
+    couponPercentage
+    coupon
+    freeShippingCoupon
+    checkOutTotalValue
+    checkOutTotalValueWithShipping
+    subTotal
+    ecommerceFee
+    ecommerceFeeValue
+    valuePaymentReservation
+    quantityOfItems
+    cartItems {
+      __typename
+      id
+      quantity
+      price
+      discount
+      acceptSimilar
+      remarks
+      variant {
+        id
+        percentage
+        name
+        default
+      }
+      product {
+        ...MinProductFragment
+      }
+    }
+    deliveryAddress {
+      addressType
+      cityId
+      complement
+      id
+      neighborhood
+      number
+      postalCode
+      street
+    }
+    minimumCouponValue
+    changedCartItems {
+      __typename
+      ... on RemovedCartItemChange {
+        product {
+          name
+        }
+      }
+      ... on UpdatedCartItemChange {
+        product {
+          name
+        }
+        updates {
+          __typename
+          ... on PriceCartItemUpdate {
+            fromPrice
+            toPrice
+          }
+          ... on QuantityCartItemUpdate {
+            fromQuantity
+            toQuantity
+          }
+        }
+      }
+    }
+  }
+}
+
+query CartDeliveryTypes($storeId: ID!, $addressId: ID) {
+  cartDeliveryTypes(storeId: $storeId, addressId: $addressId) {
+    deliveryTypes {
+      deliveryType
+      minPrice
+      deliversAddress
+    }
+  }
+}
+
+query CartPickUpSchedule($storeId: ID!) {
+  cartPickUpSchedule(storeId: $storeId) {
+    scheduleDates {
+      date
+      scheduleTimeRanges {
+        disabled
+        fromTime
+        id
+        price
+        toTime
+      }
+    }
+  }
+}
+
+query CartV2($storeId: ID!) {
+  cartV2(storeId: $storeId) {
+    id: consumerId
+    uponDeliveryPaymentMethod
+    scheduledDate
+    initialScheduledTime
+    finalScheduledTime
+    onlinePaymentMethod
+    deliveryType
+    paymentType
+    receiverName
+    cardBrand
+    changeFor
+    remarks
+    consumerId
+    storeId
+    shippingType
+    shippingTypeId
+    deliveryScheduledTimeId
+    pickUpScheduledTimeId
+    updatedAt
+    cartTotalValue
+    valueOfNonExistentProducts
+    shippingCost
+    deliveryFee
+    pickUpFee
+    couponDiscountValue
+    couponPercentage
+    coupon
+    freeShippingCoupon
+    checkOutTotalValue
+    checkOutTotalValueWithShipping
+    subTotal
+    ecommerceFee
+    ecommerceFeeValue
+    valuePaymentReservation
+    quantityOfItems
+    cartItems {
+      __typename
+      id
+      quantity
+      price
+      discount
+      acceptSimilar
+      remarks
+      variant {
+        id
+        percentage
+        name
+        default
+      }
+      product {
+        ...MinProductShowcaseFragment
+      }
+    }
+    deliveryAddress {
+      addressType
+      cityId
+      complement
+      id
+      neighborhood
+      number
+      postalCode
+      street
+    }
+    minimumCouponValue
+    changedCartItems {
+      __typename
+      ... on RemovedCartItemChange {
+        product {
+          name
+        }
+      }
+      ... on UpdatedCartItemChange {
+        product {
+          name
+        }
+        updates {
+          __typename
+          ... on PriceCartItemUpdate {
+            fromPrice
+            toPrice
+          }
+          ... on QuantityCartItemUpdate {
+            fromQuantity
+            toQuantity
+          }
+        }
+      }
+    }
+  }
+}
+
+query CashbackExpirations($page: Float!, $pageSize: Float!) {
+  cashbackExpirations(page: $page, pageSize: $pageSize) {
+    page
+    records
+    items {
+      date
+      value
+    }
+  }
+}
+
+query CashbackHistory($page: Float!, $pageSize: Float!) {
+  cashbackHistory(page: $page, pageSize: $pageSize) {
+    page
+    records
+    items {
+      date
+      type
+      value
+    }
+  }
+}
+
+mutation ChallengeCaptcha($token: String!, $deviceOsType: OperatingSystemType!) {
+  challengeCaptcha(token: $token, deviceOSType: $deviceOsType) {
+    message
+  }
+}
+
+mutation ChangeCartStore($storeId: String!) {
+  changeCartStore(storeId: $storeId) {
+    message
+  }
+}
+
+mutation ChangePassword($oldPassword: String!, $newPassword: String!) {
+  changePassword(oldPassword: $oldPassword, newPassword: $newPassword) {
+    message
+  }
+}
+
+query CheckConsumerHasLoginAndPassword($username: String!) {
+  checkConsumerHasLoginAndPassword(username: $username) {
+    consumerExists
+    consumerHasPassword
+    consumerHasEmail
+    consumerHasPhone
+    hashedConsumerEmail
+    hashedConsumerPhone
+    isBlocked
+  }
+}
+
+query CheckUpdate($os: OS!, $os_version: String!, $app_version: String!) {
+  checkUpdate(os: $os, os_version: $os_version, app_version: $app_version) {
+    status
+    store_url
+  }
+}
+
+query CheckUserHasPendingActivatableSales {
+  checkUserHasPendingActivatableSales {
+    hasPendingActivatableSales
+    error
+  }
+}
+
+mutation CheckUserHasWin($input: CheckUserHasWinInput!) {
+  checkUserHasWin(input: $input) {
+    win
+    remaingShots
+    prize {
+      type
+      value
+      description
+      gameUserPrizeId
+    }
+  }
+}
+
+query ClubBanners($unit: String, $communityId: String) {
+  appBanners(unit: $unit, communityId: $communityId) {
+    _id
+    image_url
+    overlayIcon
+    action {
+      ...ActionFragment
+    }
+  }
+}
+
+query ClubShoppingList($clubShoppingListId: ID!) {
+  clubShoppingList(id: $clubShoppingListId) {
+    __typename
+    id
+    name
+    items {
+      name
+      checked
+    }
+  }
+}
+
+query ClubShoppingLists {
+  clubShoppingLists {
+    __typename
+    id
+    name
+    items {
+      name
+      checked
+    }
+  }
+}
+
+query Combo($comboId: String!, $storeId: String!) {
+  combo(comboId: $comboId, storeId: $storeId) {
+    id
+    name
+    description
+    aggregatePrice
+    imageUrl
+    comboItems {
+      ...ComboItemFragment
+    }
+  }
+}
+
+query Combos($storeId: String!) {
+  store(id: $storeId) {
+    id
+    carousels {
+      name
+      imageUrl
+      aggregatePrice
+      comboItems {
+        ...ComboItemFragment
+      }
+      action {
+        ...ActionFragment
+      }
+    }
+  }
+}
+
+query CommunityHistory($communityId: ID!, $page: Int, $pageSize: Int) {
+  communityHistory(communityId: $communityId, page: $page, pageSize: $pageSize) {
+    page
+    pageSize
+    records
+    items {
+      id
+      eventType
+      timestamp
+      purchaseAmount
+      cycleStart
+      cycleEnd
+      goalMet
+    }
+  }
+}
+
+query CommunityProducts($page: Int!, $pageSize: Int!, $communityId: ID!) {
+  communityProducts(page: $page, pageSize: $pageSize, communityId: $communityId) {
+    products {
+      id
+      name
+      imageUrl
+    }
+    page
+    records
+  }
+}
+
+query Company {
+  company {
+    domain
+    contactEmail
+    numberOfActiveStores
+    filterByGeoLocalization
+    hasStoresWithDelivery
+    hasStoresWithPickUp
+    useGooglePlaces
+    scriptAnalytics
+    scriptFacebookPixel
+    scriptChat
+    logoMobile
+    logo
+    favicon
+    linkAppAndroid
+    linkAppIos
+    facebookAddress
+    twitterAddress
+    youtubeAddress
+    instagramAddress
+    productObservationTag
+    thresholdProductExpiration
+    skipInitialStep
+    phygitalDomain
+    dpoInfo {
+      active
+      email
+      title
+    }
+  }
+}
+
+query CompanyContacts {
+  company {
+    contactEmail
+    phone
+    whatsapp
+  }
+}
+
+query Configuration($retailerFlagId: String) {
+  configuration(retailerFlagId: $retailerFlagId) {
+    retailerFlagId
+    disable_register_with_cnpj
+    accountId
+    uneditable_fields
+    webview
+    banner
+    screen_components
+    enable_nearest_store_sheet
+    enable_link_share
+    enable_login_alert
+    enable_activate_all_offers
+    enable_surveys
+    consumer_activation_after_sign_up
+    contacts {
+      phones
+      emails
+    }
+    points {
+      end_date
+      rate
+      duration {
+        scale
+        amount
+        fixed_date
+      }
+      duration_type
+      rule_url
+    }
+    cashback {
+      end_date
+      observation
+    }
+    login_configuration {
+      accepts_legal_person
+    }
+    sharing(interpolated: true) {
+      list {
+        header
+        footer
+      }
+    }
+    club {
+      app {
+        active
+      }
+      web {
+        active
+      }
+    }
+    ecommerce {
+      app {
+        active
+      }
+      web {
+        active
+      }
+      phygital_offers {
+        showcase_app
+      }
+    }
+    club_active
+    ecommerce_active
+    consumerApp {
+      startWithRetailerFlagSelector
+      cardLayout
+      assets {
+        colors {
+          primary
+          primaryText
+          secondary
+          secondaryText
+        }
+        app {
+          alternativeFont
+          colors {
+            primary
+            primaryText
+            primaryDark
+            primaryTextDark
+            primaryLight
+            primaryTextLight
+            secondary
+            secondaryText
+            secondaryDark
+            secondaryTextDark
+            secondaryLight
+            secondaryTextLight
+            splash
+            composition {
+              components {
+                name
+                value
+              }
+              general
+            }
+            authScreenConfig {
+              textColor
+              backgroundImage
+            }
+          }
+          images {
+            masterIconNavbar
+            iconNavbar
+            roundedLogoImage
+          }
+        }
+        web {
+          colors {
+            primary
+            primaryText
+            primaryDark
+            primaryTextDark
+            primaryLight
+            primaryTextLight
+            secondary
+            secondaryText
+            secondaryDark
+            secondaryTextDark
+            secondaryLight
+            secondaryTextLight
+            composition {
+              components {
+                name
+                value
+              }
+              general
+            }
+          }
+        }
+      }
+    }
+    modules {
+      points {
+        active
+      }
+      cashback {
+        active
+      }
+      advanced_discounts {
+        active
+      }
+      cashback_percentage {
+        active
+      }
+    }
+    app_update_type
+    enable_login_with_google
+    enable_bottom_menu_icon
+    enable_colorful_register_screen
+    enable_expanded_banner
+    enable_expanded_logo_home
+    enable_header_gradient
+    enable_captcha
+    show_stock_warning
+    hide_unit_restriction_in_offer_details
+    delete_data_requests_url
+    custom_texts {
+      optout_confirmation
+      optout_warning
+      optout_confirmation_title
+      optout_warning_title
+      club_term
+      club_home_menu
+    }
+    store_links {
+      app_store
+      play_store
+    }
+    privacy_policy {
+      markdown
+      url
+    }
+    terms_service {
+      markdown
+      url
+    }
+  }
+}
+
+mutation ConfirmPasswordRecover($consumerId: String!, $token: String!, $password: String!) {
+  confirmPasswordRecover(
+    consumerId: $consumerId
+    token: $token
+    password: $password
+  ) {
+    message
+  }
+}
+
+mutation ConfirmSmsPasswordRecover($requestId: ID!, $code: String!, $password: String!) {
+  confirmSmsPasswordRecover(
+    requestId: $requestId
+    code: $code
+    password: $password
+  ) {
+    message
+  }
+}
+
+query CouponStatus($benefitWalletId: String!) {
+  benefitInWallet(benefitWalletId: $benefitWalletId) {
+    activeAt
+    consumedAt
+    active
+  }
+}
+
+mutation CreateAddress($data: ConsumerAddressInput!) {
+  createConsumerAddress(data: $data) {
+    id
+    addresses {
+      id
+      postalCode
+      street
+      neighborhood
+      number
+      complement
+      type
+      city {
+        id
+        name
+        state {
+          name
+          federativeUnit
+        }
+      }
+      coordinates {
+        lat
+        lng
+      }
+      main
+    }
+  }
+}
+
+mutation CreateCartOrder($storeId: ID!, $sessionId: String!, $card: CardInput, $installments: Int, $receiptDocumentNo: String, $receiptAddress: String, $tokenizedCard: TokenizedCardInput, $paymentReservation: Boolean, $alternativeLabel: Boolean) {
+  createCartOrder(
+    storeId: $storeId
+    sessionId: $sessionId
+    card: $card
+    installments: $installments
+    receiptDocumentNo: $receiptDocumentNo
+    receiptAddress: $receiptAddress
+    tokenizedCard: $tokenizedCard
+    paymentReservation: $paymentReservation
+    alternativeLabel: $alternativeLabel
+  ) {
+    copyAndPasteLink
+    message
+    orderId
+    qrcode
+    redirectUrl
+  }
+}
+
+mutation CreateClubShoppingList($name: String!, $items: [ClubShoppingListItemInput!]) {
+  createClubShoppingList(name: $name, items: $items) {
+    __typename
+    id
+    name
+    items {
+      name
+      checked
+    }
+  }
+}
+
+mutation CreateConsumerDeleteRequest {
+  createConsumerDeleteRequest {
+    message
+  }
+}
+
+mutation CreateShoppingList($name: String!) {
+  createShoppingList(name: $name) {
+    id
+    name
+  }
+}
+
+mutation CreateUser($data: CreateConsumerInput!, $acceptedTerms: [AppTermInput!]) {
+  createConsumer(data: $data, acceptedTerms: $acceptedTerms) {
+    accessToken
+    refreshToken {
+      token
+    }
+    consumer {
+      addresses {
+        city {
+          id
+          name
+          state {
+            federativeUnit
+            name
+          }
+        }
+        complement
+        coordinates {
+          lat
+          lng
+        }
+        id
+        main
+        neighborhood
+        number
+        postalCode
+        street
+        type
+      }
+      birthDate
+      documentNo
+      email
+      gender
+      id
+      landline
+      lastAcceptedTerms {
+        type
+        version
+      }
+      name
+      personType
+      phone
+      stateRegistration
+      isSuspicious
+      isConfirmed
+      extraData
+    }
+  }
+}
+
+query CurrentFlyer($unit: String!, $communityId: String) {
+  currentFlyer(unit: $unit, communityId: $communityId) {
+    _id
+    ...FlyerFragment
+  }
+}
+
+mutation DeleteClubShoppingList($deleteClubShoppingListId: String!) {
+  deleteClubShoppingList(id: $deleteClubShoppingListId) {
+    success
+  }
+}
+
+mutation DeleteConsumerAddress($addressId: String!) {
+  deleteConsumerAddress(addressId: $addressId) {
+    message
+  }
+}
+
+mutation DeleteShoppingList($deleteShoppingListId: String!) {
+  deleteShoppingList(id: $deleteShoppingListId) {
+    success
+  }
+}
+
+mutation DeleteShoppingListItems($shoppingListId: String!, $modelIds: [String!]) {
+  deleteShoppingListItems(shoppingListId: $shoppingListId, modelIds: $modelIds) {
+    success
+  }
+}
+
+query DeliverySchedule($storeId: ID!, $addressId: ID!) {
+  cartDeliverySchedule(storeId: $storeId, addressId: $addressId) {
+    deliveries {
+      deliveryPrice
+      description
+      warningMessage
+      id
+      minOrderPrice
+      name
+      pickupOnlyProductsAllowed
+      scheduleDates {
+        date
+        scheduleTimeRanges {
+          disabled
+          fromTime
+          id
+          price
+          toTime
+        }
+      }
+    }
+    pickupOnlyProducts {
+      product {
+        name
+        id
+      }
+    }
+  }
+}
+
+query DeliverySimulation($storeId: ID!, $addressId: ID!) {
+  deliverySimulation(storeId: $storeId, addressId: $addressId) {
+    deliveries {
+      id
+      name
+      minOrderPrice
+      deliveryValues {
+        from
+        to
+        price
+      }
+    }
+  }
+}
+
+query Departments($storeId: String!) {
+  store(id: $storeId) {
+    id
+    departments {
+      ...DepartmentFragment
+    }
+  }
+}
+
+query DynamicProductsCarousel($storeId: String!, $departmentId: String, $pageSize: Int!) {
+  completeShowcaseProductsSearch(
+    storeId: $storeId
+    departmentId: $departmentId
+    page: 1
+    pageSize: $pageSize
+  ) {
+    products {
+      ...MinProductShowcaseFragment
+    }
+  }
+}
+
+query EcommerceBanners($storeId: String!) {
+  store(id: $storeId) {
+    id
+    banners {
+      id
+      name
+      device
+      type
+      position
+      positionType
+      media {
+        type
+        path
+      }
+      action {
+        ...ActionFragment
+      }
+    }
+  }
+}
+
+query Economizometer {
+  economizometer {
+    total_spend
+    total_discount
+    num_purchases
+    last_update
+  }
+}
+
+query EconomizometerItems($purchaseId: String!, $pageSize: Int!, $page: Int!) {
+  economizometerItems(purchase_id: $purchaseId, pageSize: $pageSize, page: $page) {
+    items {
+      purchase_id
+      product_name
+      num_items
+      unit_value
+      total_value
+      discount_value
+      cashback_earned
+      points_earned
+      measure_unit
+    }
+    records
+    page
+  }
+}
+
+query EconomizometerPurchases($page: Int!, $pageSize: Int!) {
+  economizometerPurchases(page: $page, pageSize: $pageSize) {
+    page
+    records
+    purchases {
+      ...PurchaseFragment
+    }
+  }
+}
+
+mutation EmptyCart($storeId: String!) {
+  emptyCart(storeId: $storeId) {
+    message
+  }
+}
+
+mutation FetchCustomUrl($integrationType: CustomUrlType!) {
+  fetchCustomUrl(integration_type: $integrationType)
+}
+
+mutation FetchCustomUrlWithCookies($integration_type: CustomUrlType!) {
+  fetchCustomUrlWithCookies(integration_type: $integration_type) {
+    url
+    cookies
+  }
+}
+
+query FirstWalletBenefit($includePrizes: Boolean, $unitId: String) {
+  walletBenefits(
+    page: 1
+    pageSize: 1
+    includePrizes: $includePrizes
+    unitId: $unitId
+  ) {
+    items {
+      ...CouponFragment
+    }
+    page
+    records
+  }
+}
+
+query GameExtraShotsProducts($gameCampaignId: String!, $page: Int!, $pageSize: Int!) {
+  gameExtraShotsProducts(
+    gameCampaignId: $gameCampaignId
+    page: $page
+    pageSize: $pageSize
+  ) {
+    items {
+      id
+      name
+      extraShots
+      imageUrl
+    }
+    page
+    records
+  }
+}
+
+query GetAllStores($coordinates: LatLng, $postalCode: String, $addressId: String, $pickup: Boolean) {
+  stores(
+    coordinates: $coordinates
+    postalCode: $postalCode
+    addressId: $addressId
+    pickup: $pickup
+  ) {
+    ...StoreFragment
+  }
+}
+
+query GetDepartments($types: [SalesType], $filters: [SalesFilter], $personalized: Boolean, $unit: String) {
+  clubDepartments(
+    types: $types
+    filters: $filters
+    personalized: $personalized
+    unit: $unit
+  ) {
+    id
+    name
+    categories {
+      id
+      name
+    }
+  }
+}
+
+query GetInstallDate {
+  installDate @client
+}
+
+query GetLastReviewDate {
+  lastReviewDate @client
+}
+
+query GetRaffleById($raffle_id: ID!) {
+  getRaffleById(raffle_id: $raffle_id) {
+    ...RaffleFragment
+  }
+}
+
+query GetRecentAndOngoingRaffles($unit_id: String!) {
+  getRecentAndOngoingRaffles(unit_id: $unit_id) {
+    _id
+    status
+    title
+    banner_url
+    start_date
+    end_date
+    app_start_exhibition_date
+    app_end_exhibition_date
+  }
+}
+
+query GetUnits($filter: String, $unitType: UnitType, $retailerFlagId: String) {
+  units(filter: $filter, unit_type: $unitType, retailerFlagId: $retailerFlagId) {
+    ...UnitFragment
+  }
+}
+
+query GetUserCashback {
+  getUserCashback {
+    activated_amount
+    inactivated_amount
+    is_locked
+    activated_at
+    next_expiration {
+      date
+      value
+    }
+  }
+}
+
+query GetUserCashbackHome {
+  getUserCashback {
+    activated_amount
+    inactivated_amount
+  }
+}
+
+query GetUserLuckyNumber($raffle_id: ID!) {
+  getUserLuckyNumbers(raffle_id: $raffle_id) {
+    number
+    coupon_id
+    created_at
+  }
+}
+
+query HomeEconomizometer {
+  economizometer {
+    total_discount
+  }
+}
+
+query HomeNotifications($type: HomeNotificationType, $storeId: ID) {
+  homeNotifications(type: $type, storeId: $storeId) {
+    storeId
+    ecommerceId
+    storeEcommerceId
+    image
+    initialDate
+    finalDate
+    active
+    type
+    action {
+      ...ActionFragment
+    }
+  }
+}
+
+mutation InactivateUserCashback {
+  inactivateUserCashback {
+    activated_amount
+    inactivated_amount
+  }
+}
+
+query LastPurchasedStore {
+  lastPurchasedStore {
+    id
+    name
+    clubId
+    coordinates {
+      lat
+      lng
+    }
+  }
+}
+
+query LastSurveyByUser($input: GetLastSurveyByUserInput!) {
+  lastSurveyByUser(input: $input) {
+    _id
+    title
+    description
+    startDate
+    endDate
+    identificationMandatory
+    titleForConsumer
+    descriptionForConsumer
+  }
+}
+
+query ListCalendarHistory($gameCampaignId: String!, $page: Int!, $pageSize: Int!) {
+  listCalendarHistory(
+    gameCampaignId: $gameCampaignId
+    page: $page
+    pageSize: $pageSize
+  ) {
+    page
+    records
+    items {
+      date
+      type
+      value
+      unit {
+        name
+      }
+      description
+      purchaseValue
+    }
+  }
+}
+
+query ListGameCampaigns($input: GamesCampaignsInput!) {
+  listGameCampaigns(input: $input) {
+    id
+    prizeName
+    type
+    startParticipateDate
+    endParticipateDate
+    bannerUrl
+    cardImageUrl
+    availableShots
+    status
+  }
+}
+
+query ListQuestionsBySurvey($surveyId: String, $shortcode: String, $onlyActives: Boolean, $types: [QuestionTypeEnum!]) {
+  listQuestionsBySurvey(
+    surveyId: $surveyId
+    shortcode: $shortcode
+    onlyActives: $onlyActives
+    types: $types
+  ) {
+    questions {
+      id
+      type
+      active
+      title
+      subtitle
+      choices {
+        id
+        title
+      }
+      answers
+    }
+  }
+}
+
+mutation Login($username: String!, $password: String!, $push: Push) {
+  login(username: $username, password: $password, push: $push) {
+    accessToken
+    refreshToken {
+      expiresIn
+      token
+    }
+    consumer {
+      id
+      name
+      email
+      documentNo
+      birthDate
+      gender
+      extraData
+      personType
+      phone
+      landline
+      stateRegistration
+      isSuspicious
+      isConfirmed
+      lastAcceptedTerms {
+        type
+        version
+      }
+      addresses {
+        id
+        postalCode
+        street
+        neighborhood
+        number
+        complement
+        type
+        city {
+          id
+          name
+          state {
+            federativeUnit
+          }
+        }
+        coordinates {
+          lat
+          lng
+        }
+        main
+      }
+    }
+  }
+}
+
+mutation LoginWithGoogle($token: String!) {
+  loginWithGoogle(token: $token) {
+    accessToken
+    refreshToken {
+      expiresIn
+      token
+    }
+    consumer {
+      id
+      name
+      email
+      extraData
+      documentNo
+      birthDate
+      gender
+      personType
+      phone
+      landline
+      stateRegistration
+      isSuspicious
+      isConfirmed
+      lastAcceptedTerms {
+        type
+        version
+      }
+      addresses {
+        id
+        postalCode
+        street
+        neighborhood
+        number
+        complement
+        type
+        city {
+          id
+          name
+          state {
+            federativeUnit
+          }
+        }
+        coordinates {
+          lat
+          lng
+        }
+        main
+      }
+    }
+  }
+}
+
+mutation Logout($refreshToken: String!, $pushToken: String) {
+  logout(refreshToken: $refreshToken, pushToken: $pushToken) {
+    message
+  }
+}
+
+query LoyaltyCard($deviceOsType: OperatingSystemType!) {
+  loyaltyCard(deviceOSType: $deviceOsType) {
+    url
+  }
+}
+
+mutation MarkAllPushMessagesAsRead {
+  markAllPushMessagesAsRead {
+    message
+  }
+}
+
+query Me {
+  me {
+    id
+    addresses {
+      id
+      postalCode
+      street
+      neighborhood
+      number
+      complement
+      type
+      city {
+        id
+        name
+        state {
+          federativeUnit
+        }
+      }
+      coordinates {
+        lat
+        lng
+      }
+      main
+    }
+    name
+    email
+    documentNo
+    birthDate
+    gender
+    personType
+    phone
+    landline
+    extraData
+    stateRegistration
+    isSuspicious
+    isConfirmed
+    lastAcceptedTerms {
+      type
+      version
+    }
+  }
+}
+
+query NotesFooter($storeId: String!) {
+  store(id: $storeId) {
+    id
+    notesFooter
+  }
+}
+
+query OfferScheduleBanner($unit: String, $offersScheduleId: String) {
+  appBanners(unit: $unit, offersScheduleId: $offersScheduleId) {
+    _id
+    image_url
+  }
+}
+
+query OrderDetails($orderId: ID!) {
+  order(id: $orderId) {
+    id
+    orderStatus
+    orderCancelable
+    requestCancelReason
+    requestCancelDate
+    reviewed
+    reviewGrade
+    reviewComment
+    store {
+      id
+      name
+      orderReview
+    }
+    active
+    pendingPayment
+    rescheduled
+    offlinePayment {
+      payment
+      change
+    }
+    onlinePayment {
+      payment
+      redirectUrl
+      copyAndPasteLink
+      qrcode
+      cardBrand
+      cardNumber
+    }
+    scheduledDate
+    createdDate
+    shippingType
+    scheduleCost
+    initialScheduledTime
+    finalScheduledTime
+    deliveryType
+    receiverName
+    remarks
+    orderItems {
+      __typename
+      id
+      quantity
+      price
+      name
+      variantDescription
+      acceptSimilar
+      orderItemRemarks
+      variant
+      product {
+        id
+        stock
+        slug
+        image
+        weighable
+        unitOfMeasurement {
+          abbreviation
+          name
+        }
+      }
+    }
+    shippingCost
+    valueOfItemsBeforeSeparation
+    valuePaymentReservation
+    quantityItems
+    valueOfItemsAfterSeparation
+    orderTotalValue
+    receiptDocumentNo
+    remarksTotalValue
+    alternativeLabel
+    hasAlternativeLabel
+    rescheduled
+    couponDiscount {
+      name
+      value
+      shippingFree
+    }
+    address
+    fee
+  }
+}
+
+query Orders($page: Int!, $pageSize: Int!) {
+  orders(page: $page, pageSize: $pageSize) {
+    page
+    pages
+    results {
+      id
+      active
+      quantityItems
+      initialScheduledTime
+      finalScheduledTime
+      scheduledDate
+      orderTotalValue
+      orderStatus
+      orderCancelable
+      requestCancelDate
+      deliveryType
+      createdDate
+      pendingPayment
+      onlinePayment {
+        cardBrand
+        cardNumber
+        copyAndPasteLink
+        payment
+        qrcode
+        redirectUrl
+      }
+      orderItems {
+        quantity
+        acceptSimilar
+        id
+        price
+        name
+        variantDescription
+        product {
+          unitOfMeasurement {
+            abbreviation
+            name
+          }
+        }
+      }
+    }
+  }
+}
+
+query PasswordRecoveryChannels {
+  passwordRecoveryChannels {
+    sms
+    email
+  }
+}
+
+query PendingOrderReview($storeId: String!) {
+  lastOrderWithoutReview(storeId: $storeId) {
+    order {
+      id
+    }
+  }
+}
+
+query ProductDetails($ecommerceProductId: ID!) {
+  ecommerceProduct(id: $ecommerceProductId) {
+    ...CompleteProductFragment
+  }
+}
+
+query Products($page: Int!, $pageSize: Int!, $storeId: String!, $departmentId: String, $brandIds: [String!], $search: String, $sortBy: ProductSortByType, $price: ProductPriceRangeInput, $slugPage: String) {
+  ecommerceProducts(
+    page: $page
+    pageSize: $pageSize
+    storeId: $storeId
+    departmentId: $departmentId
+    search: $search
+    sortBy: $sortBy
+    brandIds: $brandIds
+    price: $price
+    slugPage: $slugPage
+  ) {
+    page
+    products {
+      ...MinProductFragment
+    }
+    records
+    meta {
+      brands {
+        id
+        name
+      }
+      price {
+        minimumPrice
+        maximumPrice
+      }
+    }
+  }
+}
+
+query PushMessages($initialDate: String!, $finalDate: String!) {
+  pushMessages(initialDate: $initialDate, finalDate: $finalDate) {
+    __typename
+    pushMessages {
+      id
+      title
+      body
+      read
+      createdAt
+      messageId
+      appAction {
+        ...ActionFragment
+      }
+    }
+  }
+}
+
+query RaffleProductGroupProducts($page: Int!, $pageSize: Int!, $raffleId: ID!, $productGroupUuid: ID!) {
+  raffleProductGroupProducts(
+    page: $page
+    pageSize: $pageSize
+    raffleId: $raffleId
+    productGroupUUID: $productGroupUuid
+  ) {
+    page
+    records
+    items {
+      image
+      name
+    }
+  }
+}
+
+query RaffleProducts($page: Int!, $pageSize: Int!, $raffleId: ID!) {
+  raffleProducts(page: $page, pageSize: $pageSize, raffleId: $raffleId) {
+    items {
+      image
+      name
+      type
+    }
+    page
+    records
+  }
+}
+
+query RaffleProductsGroups($page: Int!, $pageSize: Int!, $raffleId: ID!) {
+  raffleProductGroups(page: $page, pageSize: $pageSize, raffleId: $raffleId) {
+    page
+    records
+    items {
+      ...RaffleProductGroupFragment
+    }
+  }
+}
+
+query ReadEcommerceStoreById($storeId: String!) {
+  readEcommerceStoreById(storeId: $storeId) @client {
+    ...StoreFragment
+  }
+}
+
+query ReadUnitById($unitId: String!) {
+  readUnitById(unitId: $unitId) @client {
+    ...UnitFragment
+  }
+}
+
+query RecipeDetails($storeId: ID, $slug: String) {
+  recipe(storeId: $storeId, slug: $slug) {
+    id
+    name
+    slug
+    video
+    image
+    preparationTime
+    meal
+    yield
+    description
+    active
+    items {
+      ...RecipeItemFragment
+    }
+  }
+}
+
+query Recipes($page: Int, $pageSize: Int, $storeId: ID) {
+  recipes(page: $page, pageSize: $pageSize, storeId: $storeId) {
+    recipes {
+      id
+      name
+      slug
+      image
+      preparationTime
+      meal
+      yield
+    }
+    records
+    page
+  }
+}
+
+mutation RefreshAccessToken($refreshToken: String!) {
+  refreshAccessToken(refreshToken: $refreshToken) {
+    accessToken
+    refreshToken {
+      expiresIn
+      token
+    }
+  }
+}
+
+mutation RemoveCartCoupon($storeId: ID!) {
+  removeCartCoupon(storeId: $storeId) {
+    message
+  }
+}
+
+mutation RemoveCartInvalidItems($storeId: String!) {
+  removeCartInvalidItems(storeId: $storeId) {
+    message
+  }
+}
+
+mutation RemoveCartItem($data: RemoveCartItemInput!) {
+  removeCartItem(data: $data) {
+    __typename
+    message
+  }
+}
+
+mutation RemoveConsumerCard($storeId: ID!, $tokenCreditCardId: ID!) {
+  removeConsumerCard(storeId: $storeId, tokenCreditCardId: $tokenCreditCardId) {
+    message
+  }
+}
+
+mutation RequestEmailPasswordRecover($email: String, $documentNo: String, $consumerIdentifier: String) {
+  requestPasswordRecover(
+    email: $email
+    documentNo: $documentNo
+    consumerIdentifier: $consumerIdentifier
+  ) {
+    consumerId
+    email
+  }
+}
+
+mutation RequestSmsPasswordRecover($consumerIdentifier: String!, $phone: String!) {
+  requestSmsPasswordRecover(
+    consumerIdentifier: $consumerIdentifier
+    phone: $phone
+  ) {
+    requestId
+    messageSent
+    retryAfter
+  }
+}
+
+mutation ResendSignUpConfirmationApp($input: ResendSignUpConfirmationInput!) {
+  resendSignUpConfirmationApp(input: $input) {
+    errorMessage
+    sent
+  }
+}
+
+query RetailerFlags {
+  retailerFlags {
+    default
+    id
+    logoSelectorRetailerFlag
+    name
+  }
+}
+
+mutation ReviewOrder($orderId: ID!, $grade: Float!, $comment: String) {
+  orderReview(orderId: $orderId, grade: $grade, comment: $comment) {
+    message
+  }
+}
+
+mutation SaveCartDeliverySchedule($addressId: ID!, $storeId: ID!, $deliveryScheduleItemId: ID!, $timeRangeId: ID!, $receiverName: String) {
+  saveCartDeliverySchedule(
+    addressId: $addressId
+    storeId: $storeId
+    deliveryScheduleItemId: $deliveryScheduleItemId
+    timeRangeId: $timeRangeId
+    receiverName: $receiverName
+  ) {
+    message
+  }
+}
+
+mutation SaveCartDeliveryType($storeId: ID!, $deliveryType: CartDeliveryType!, $addressId: ID) {
+  saveCartDeliveryType(
+    storeId: $storeId
+    deliveryType: $deliveryType
+    addressId: $addressId
+  ) {
+    availableRegions {
+      id
+      name
+      isValid
+      minimumAmount
+    }
+    message
+  }
+}
+
+mutation SaveCartOfflinePaymentMethod($storeId: ID!, $paymentMethodId: ID!, $changeFor: Float!) {
+  saveCartOfflinePaymentMethod(
+    storeId: $storeId
+    paymentMethodId: $paymentMethodId
+    changeFor: $changeFor
+  ) {
+    message
+  }
+}
+
+mutation SaveCartOnlinePaymentMethod($storeId: ID!, $paymentMethodId: ID!) {
+  saveCartOnlinePaymentMethod(
+    storeId: $storeId
+    paymentMethodId: $paymentMethodId
+  ) {
+    message
+  }
+}
+
+mutation SaveCartPickUpSchedule($storeId: ID!, $timeRangeId: ID!, $receiverName: ID) {
+  saveCartPickUpSchedule(
+    storeId: $storeId
+    timeRangeId: $timeRangeId
+    receiverName: $receiverName
+  ) {
+    message
+  }
+}
+
+mutation SaveCartRegion($storeId: ID!, $regionId: ID!, $addressId: ID) {
+  saveRegionCart(storeId: $storeId, regionId: $regionId, addressId: $addressId) {
+    message
+  }
+}
+
+mutation SaveCartRemarks($storeId: ID!, $remarks: String!) {
+  saveCartRemarks(storeId: $storeId, remarks: $remarks) {
+    message
+  }
+}
+
+mutation SendEmailToDPO($name: String!, $email: String!, $subject: String!, $documentNo: String!, $message: String!, $fileName: String, $fileBase64: String) {
+  sendEmailToDPO(
+    name: $name
+    email: $email
+    subject: $subject
+    documentNo: $documentNo
+    message: $message
+    fileName: $fileName
+    fileBase64: $fileBase64
+  ) {
+    message
+  }
+}
+
+mutation SendEmailToTheCompany($name: String!, $email: String!, $subject: String!, $message: String!, $storeId: String!, $documentNo: String, $fileName: String, $fileBase64: String, $typeMessage: TypeMessage) {
+  sendEmailToTheCompany(
+    name: $name
+    email: $email
+    subject: $subject
+    message: $message
+    storeId: $storeId
+    documentNo: $documentNo
+    fileName: $fileName
+    fileBase64: $fileBase64
+    typeMessage: $typeMessage
+  ) {
+    message
+  }
+}
+
+mutation SetCartItemRemarks($data: SetCartItemRemarksInput!) {
+  setCartItemRemarks(data: $data) {
+    message
+  }
+}
+
+query ShoppingListDetails($shoppingListItemsId: String!, $storeId: String!, $page: Float!, $pageSize: Float!) {
+  shoppingListItems(
+    id: $shoppingListItemsId
+    storeId: $storeId
+    page: $page
+    pageSize: $pageSize
+  ) {
+    items {
+      checked
+      modelId
+      product {
+        ...MinProductFragment
+      }
+    }
+    records
+  }
+}
+
+query ShoppingLists {
+  shoppingLists {
+    id
+    name
+    items {
+      checked
+      modelId
+    }
+  }
+}
+
+query ShowcaseCarousels($storeId: String!) {
+  showcaseCarousels(storeId: $storeId) {
+    name
+    items {
+      product {
+        ...MinProductShowcaseFragment
+      }
+    }
+    action {
+      ...ActionFragment
+    }
+  }
+}
+
+query ShowcaseDepartments($storeId: String!) {
+  showcaseDepartments(storeId: $storeId) {
+    ...DepartmentShowcaseFragment
+  }
+}
+
+query ShowcaseEcommerceCombo($storeId: String, $comboId: String) {
+  showcaseEcommerceCombo(storeId: $storeId, id: $comboId) {
+    id
+    name
+    description
+    valueFinal
+    image
+    items {
+      quantity
+      variation {
+        ecommerceId
+        isDefault
+        name
+        percentage
+      }
+      productEcommerceId
+      product {
+        ...MinProductShowcaseFragment
+      }
+    }
+  }
+}
+
+query ShowcaseEcommerceCombos($storeId: String) {
+  showcaseEcommerceCombos(storeId: $storeId) {
+    id
+    name
+    image
+    valueFinal
+    items {
+      quantity
+      variation {
+        ecommerceId
+        isDefault
+        name
+        percentage
+      }
+      productEcommerceId
+      product {
+        ...MinProductShowcaseFragment
+      }
+    }
+  }
+}
+
+query ShowcaseGroupProductsSale($groupSaleId: ID!, $storeId: ID!, $pageSize: Int, $page: Int) {
+  showcaseGroupProductsSale(
+    groupSaleId: $groupSaleId
+    storeId: $storeId
+    pageSize: $pageSize
+    page: $page
+  ) {
+    products {
+      storeProductEcommerceId
+      productEcommerceId
+      name
+      slug
+      image
+    }
+  }
+}
+
+query ShowcaseProductDetails($storeId: ID!, $storeProductId: ID, $productId: ID) {
+  completeShowcaseProduct(
+    storeId: $storeId
+    storeProductId: $storeProductId
+    productId: $productId
+  ) {
+    ...CompleteProductShowcaseFragment
+  }
+}
+
+query ShowcaseProducts($page: Int!, $pageSize: Int!, $storeId: String!, $departmentId: String, $categoryId: String, $brandIds: [String!], $search: String, $sortBy: ProductSortByType, $price: ProductPriceRangeInput, $slugPage: String) {
+  completeShowcaseProductsSearch(
+    page: $page
+    pageSize: $pageSize
+    storeId: $storeId
+    departmentId: $departmentId
+    categoryId: $categoryId
+    search: $search
+    sortBy: $sortBy
+    brandIds: $brandIds
+    price: $price
+    slugPage: $slugPage
+  ) {
+    page
+    products {
+      ...MinProductShowcaseFragment
+    }
+    records
+    meta {
+      brands {
+        id
+        name
+      }
+      price {
+        minimumPrice
+        maximumPrice
+      }
+    }
+  }
+}
+
+query ShowcaseRecipeDetails($storeId: String, $slug: String) {
+  showcaseRecipe(storeId: $storeId, slug: $slug) {
+    id
+    name
+    slug
+    video
+    image
+    preparationTime
+    meal
+    description
+    active
+    yieldAmount
+    items {
+      quantity
+      variation {
+        ecommerceId
+        isDefault
+        name
+        percentage
+      }
+      productEcommerceId
+      product {
+        ...MinProductShowcaseFragment
+      }
+    }
+  }
+}
+
+query ShowcaseRecipes($page: Int!, $pageSize: Int!, $storeId: String) {
+  showcaseRecipes(page: $page, pageSize: $pageSize, storeId: $storeId) {
+    recipes {
+      id
+      name
+      slug
+      image
+      preparationTime
+      meal
+      yieldAmount
+    }
+    records
+    page
+  }
+}
+
+query ShowcaseSimilarProducts($storeId: ID!, $storeProductId: ID, $productId: ID, $records: Int!) {
+  completeShowcaseProduct(
+    storeId: $storeId
+    storeProductId: $storeProductId
+    productId: $productId
+  ) {
+    id: storeProductEcommerceId
+    similarProducts(records: $records) {
+      ...MinProductShowcaseFragment
+    }
+  }
+}
+
+query SimilarProducts($ecommerceProductId: ID!, $records: Int) {
+  ecommerceProduct(id: $ecommerceProductId) {
+    similarProducts(records: $records) {
+      ...MinProductFragment
+    }
+  }
+}
+
+query SocialMedia($unit: String) {
+  socialMedia(unit: $unit) {
+    facebook
+    instagram
+    whatsapp
+    youtube
+    linkedin
+    twitter
+    tiktok
+  }
+}
+
+query Store($storeId: String, $slug: String) {
+  store(id: $storeId, slug: $slug) {
+    ...StoreFragment
+  }
+}
+
+query StoresList {
+  appStores {
+    id
+    ...AppStoreFragment
+  }
+}
+
+mutation SyncItemToShoppingLists($modelId: String!, $modelIds: [String!], $shoppingListIds: [String!]!) {
+  syncItemToShoppingLists(
+    modelId: $modelId
+    modelIds: $modelIds
+    shoppingListIds: $shoppingListIds
+  ) {
+    success
+  }
+}
+
+mutation ToggleAcceptSimilarProduct($data: CartItemToggleSimilarInput!) {
+  toggleAcceptSimilarProduct(data: $data) {
+    message
+  }
+}
+
+mutation TrackUser($generalTrackingInfo: GeneralTrackingInfo!, $userTrackingInfo: UserTrackingInfo!, $screen: String!) {
+  trackUser(
+    general_tracking_info: $generalTrackingInfo
+    user_tracking_info: $userTrackingInfo
+    screen: $screen
+  )
+}
+
+mutation TrackUserClick($generalTrackingInfo: GeneralTrackingInfo!, $userTrackingInfo: UserTrackingInfo!, $userClickInfo: UserClickInfo!) {
+  trackUserClick(
+    general_tracking_info: $generalTrackingInfo
+    user_tracking_info: $userTrackingInfo
+    user_click_info: $userClickInfo
+  )
+}
+
+query Tutorial {
+  tutorial(newSteps: true) {
+    title
+    text
+    image
+    animation
+  }
+}
+
+mutation UpdateClubShoppingList($updateClubShoppingListId: String!, $name: String!, $items: [ClubShoppingListItemInput!]) {
+  updateClubShoppingList(
+    id: $updateClubShoppingListId
+    name: $name
+    items: $items
+  ) {
+    __typename
+    id
+    name
+    items {
+      name
+      checked
+    }
+  }
+}
+
+mutation UpdateConsumer($data: UpdateConsumerInput!, $acceptedTerms: [AppTermInput!]) {
+  updateConsumer(data: $data, acceptedTerms: $acceptedTerms) {
+    addresses {
+      city {
+        id
+        name
+        state {
+          federativeUnit
+          name
+        }
+      }
+      complement
+      coordinates {
+        lat
+        lng
+      }
+      id
+      main
+      neighborhood
+      number
+      postalCode
+      street
+      type
+    }
+    birthDate
+    documentNo
+    email
+    gender
+    id
+    landline
+    lastAcceptedTerms {
+      type
+      version
+    }
+    name
+    personType
+    phone
+    stateRegistration
+    isSuspicious
+    isConfirmed
+    extraData
+  }
+}
+
+mutation UpdateConsumerAddress($data: ConsumerAddressUpdateInput!) {
+  updateConsumerAddress(data: $data) {
+    message
+  }
+}
+
+mutation UpdateFavoriteStatus($favorite: Boolean!, $sku: String, $groupId: String) {
+  updateProductFavoriteStatus(favorite: $favorite, sku: $sku, groupId: $groupId) {
+    favorited
+    success
+  }
+}
+
+mutation UpdateShoppingList($updateShoppingListId: String!, $name: String!) {
+  updateShoppingList(id: $updateShoppingListId, name: $name) {
+    message
+  }
+}
+
+mutation UpdateShoppingListItems($shoppingListId: String!, $items: [ShoppingListItemInput!]!) {
+  updateShoppingListItems(shoppingListId: $shoppingListId, items: $items) {
+    id
+    consumerId
+    name
+    items {
+      modelId
+      checked
+    }
+    createdAt
+    updatedAt
+  }
+}
+
+query UserCommunityMemberships {
+  userCommunityMemberships {
+    id
+    communityId
+    community {
+      id
+      appTitle
+      visual {
+        icon
+      }
+    }
+    status
+  }
+}
+
+query UserGamePrize($gameUserPrizeId: ID!) {
+  gameUserPrize(gameUserPrizeId: $gameUserPrizeId) {
+    prizeId
+    type
+    prize {
+      ... on WalletVoucher {
+        voucherId
+      }
+      ... on WalletBenefit {
+        id
+        benefitId
+      }
+    }
+  }
+}
+
+query UserWonGamePrizes($gameCampaignId: String!, $page: Float!, $pageSize: Float!) {
+  userWonGamePrizes(
+    gameCampaignId: $gameCampaignId
+    page: $page
+    pageSize: $pageSize
+  ) {
+    data {
+      __typename
+      ... on WalletVoucher {
+        id
+        voucherId
+        documentNo
+        createdAt
+        validityStartsAt
+        expires_at
+        active
+        active_at
+        consumedAt
+        calendarReference
+        isPrize
+        points
+        money
+        product_description
+        image
+        initial_date
+        final_date
+        user_limit
+        rescue_limit
+        remaining_rescue_limit
+        exchangeCode
+        activated_unit {
+          _id
+          name
+          address
+        }
+      }
+      ... on WalletBenefit {
+        ...CouponFragment
+      }
+    }
+    page
+    records
+  }
+}
+
+mutation ValidateCard($storeId: ID!, $saveCard: Boolean, $card: CardInput) {
+  validateCartCard(storeId: $storeId, saveCard: $saveCard, card: $card) {
+    code
+    message
+  }
+}
+
+mutation ValidatePasswordRecoverToken($consumerId: ID!, $token: String!) {
+  validatePasswordRecoverToken(consumerId: $consumerId, token: $token) {
+    consumerId
+  }
+}
+
+mutation ValidateSmsPasswordRecover($requestId: ID!, $code: String!) {
+  validateSmsPasswordRecover(requestId: $requestId, code: $code) {
+    message
+  }
+}
+
+query WalletBenefits($page: Float!, $pageSize: Float!, $consumed: Boolean, $expired: Boolean, $unitId: String) {
+  walletBenefits(
+    page: $page
+    pageSize: $pageSize
+    consumed: $consumed
+    expired: $expired
+    unitId: $unitId
+  ) {
+    items {
+      ...CouponFragment
+    }
+    page
+    records
+  }
+}
+
+fragment ActionFragment on ActionUnion {
+  __typename
+  ... on ActionViewDepartment {
+    departmentId
+    slug
+    brandIds
+    search
+    sortBy
+    minimumPrice
+    maximumPrice
+  }
+  ... on ActionExternalLink {
+    to
+  }
+  ... on ActionInternalPage {
+    to
+  }
+  ... on ActionViewProduct {
+    productId
+    slug
+  }
+  ... on ActionViewCombo {
+    comboId
+    slug
+  }
+  ... on ActionSearch {
+    brandIds
+    search
+    sortBy
+    minimumPrice
+    maximumPrice
+  }
+  ... on ActionViewSales {
+    offersScheduleId
+  }
+  ... on ActionViewFlyer {
+    flyerId
+  }
+  ... on ActionViewFetchCustomUrl {
+    type
+  }
+  ... on ActionViewCampaignSales {
+    campaignId
+  }
+  ... on ActionViewOmniCampaignSales {
+    omniCampaignId
+  }
+  ... on ActionViewOmniCampaignProducts {
+    arrCodIdProduto
+    productsOmniCampaignId: omniCampaignId
+  }
+  ... on ActionViewFetchExternalUrl {
+    to
+  }
+  ... on ActionViewOrder {
+    orderId
+  }
+  ... on ActionViewSurvey {
+    surveyId
+  }
+  ... on ActionViewCommunity {
+    communityId
+  }
+}
+
+fragment AppCommunityDetailFragment on AppCommunityDetail {
+  id
+  appTitle
+  appDescription
+  appSubtitle
+  icon
+  bannerUrl
+  colors {
+    primary
+    secondary
+    primaryLight
+    secondaryLight
+    primaryDark
+    secondaryDark
+    primaryText
+    secondaryText
+    primaryTextLight
+    secondaryTextLight
+    primaryTextDark
+    secondaryTextDark
+  }
+  benefits {
+    icon
+    description
+  }
+  goals {
+    frequency {
+      enabled
+      value
+    }
+    spending {
+      enabled
+      value
+      restrictTo {
+        type
+        categoryErpIds
+      }
+    }
+  }
+  cycle {
+    unit
+    value
+  }
+  gracePeriod {
+    unit
+    value
+  }
+  cycleTag {
+    stage
+    daysToEnd
+  }
+  progress {
+    status
+    expiresAt
+    isInGracePeriod
+    currentCycle {
+      spending {
+        current
+        goal
+      }
+      frequency {
+        current
+        goal
+      }
+    }
+  }
+  lastDataUpdate
+  rulesText
+}
+
+fragment AppCommunityPostFragment on AppCommunityPost {
+  id
+  title
+  body
+  startDate
+  imageUrls
+  products {
+    name
+    image
+    type
+  }
+}
+
+fragment AppSaleFragment on AppSale {
+  id
+  name
+  activated
+  activated_at
+  activatable
+  additional_points_rate
+  cashback_absolute
+  cashback_percentage
+  discount_percentage
+  discounted_price
+  end_date
+  end_time
+  flash
+  image_url
+  favorited
+  group_id
+  sku
+  maximum_per_client
+  minimum_per_client
+  measure_unit
+  product_type
+  pay
+  personalized
+  price
+  processing_units {
+    packaging_unit
+    proportional_amount
+    proportional_unit
+    quantity_packaging
+    relative_price
+  }
+  take
+  type
+  requires_non_temp_consumer
+  discount_type
+  quantity_range_start
+  quantity_range_end
+  tag {
+    active
+    image
+  }
+  community {
+    appTitle
+  }
+  trigger_products {
+    sku
+    ean
+    eans
+    name
+    quantity
+    image_url
+  }
+  target_products {
+    sku
+    ean
+    eans
+    name
+    quantity
+    percentage_discount
+    fixed_price
+    image_url
+  }
+}
+
+fragment AppStoreFragment on AppStore {
+  name
+  coordinates {
+    lat
+    lng
+  }
+  retailerFlagId
+  storeType
+  address {
+    postalCode
+    street
+    neighborhood
+    number
+    complement
+    city {
+      name
+      state {
+        id
+        name
+        federativeUnit
+      }
+    }
+  }
+  ecommerceId
+  icon {
+    backgroundColor
+    image
+  }
+  clubId
+  phone
+  whatsapp
+  relationshipEmail
+  officeHours {
+    friday {
+      finish
+      start
+    }
+    holidays {
+      finish
+      start
+    }
+    monday {
+      start
+      finish
+    }
+    saturday {
+      finish
+      start
+    }
+    sunday {
+      start
+      finish
+    }
+    thursday {
+      finish
+      start
+    }
+    tuesday {
+      finish
+      start
+    }
+    wednesday {
+      start
+      finish
+    }
+  }
+}
+
+fragment ComboItemFragment on ComboItem {
+  id
+  modelId
+  name
+  slug
+  image
+  price
+  priceWithDiscount
+  quantityDescription
+  discount
+  initialWeight
+  incrementalWeight
+  brand
+  stock
+  limitSaleCart
+  expirationDate
+  department
+  priorityQuantity
+  priorityVariant {
+    id
+    name
+    percentage
+    default
+  }
+  unitOfMeasurement {
+    name
+    abbreviation
+  }
+  variants {
+    id
+    name
+    percentage
+    default
+  }
+  wholesale {
+    price
+    minimunQuantity
+  }
+  clubSale {
+    minimunQuantity
+    maximunQuantity
+    discount
+    price
+    priceWithDiscount
+    endDate
+  }
+}
+
+fragment CompleteProductFragment on EcommerceProduct {
+  id
+  modelId
+  name
+  slug
+  image
+  price
+  priceWithDiscount
+  quantityDescription
+  discount
+  initialWeight
+  incrementalWeight
+  brand
+  stock
+  limitSaleCart
+  expirationDate
+  department
+  departmentId
+  departmentSlug
+  code
+  description
+  unitOfMeasurement {
+    name
+    abbreviation
+  }
+  variants {
+    id
+    name
+    percentage
+    default
+  }
+  wholesale {
+    price
+    minimunQuantity
+  }
+  clubSale {
+    minimunQuantity
+    maximunQuantity
+    discount
+    price
+    priceWithDiscount
+    endDate
+  }
+}
+
+fragment CompleteProductShowcaseFragment on ProductShowcase {
+  id: storeProductEcommerceId
+  productEcommerceId
+  name
+  slug
+  image
+  price
+  priceWithDiscount
+  quantityDescription
+  discount
+  initialWeight
+  incrementalWeight
+  brand
+  stock
+  limitSaleCart
+  expirationDate
+  department
+  departmentEcommerceId
+  departmentSlug
+  category
+  categorySlug
+  categoryEcommerceId
+  sku
+  description
+  measure
+  measureAcronym
+  variations {
+    ecommerceId
+    name
+    percentage
+    isDefault
+  }
+  wholesale {
+    price
+    minimunQuantity
+  }
+  clubSale {
+    minimunQuantity
+    maximunQuantity
+    discount
+    price
+    priceWithDiscount
+    endDate
+  }
+  sale {
+    ...ShowcaseProductOfferFragment
+  }
+}
+
+fragment CouponFragment on WalletBenefit {
+  id
+  active
+  activeAt
+  benefitId
+  benefitTitle
+  code
+  consumedAt
+  expiresAt
+  validityStartsAt
+  value
+  minimumValue
+  promoType
+  minimumTriggerProductsValue
+  minimumProducts
+}
+
+fragment DepartmentFragment on StoreDepartment {
+  id
+  name
+  slug
+  menuImage
+  avatarImage
+  children {
+    id
+    name
+    slug
+  }
+}
+
+fragment DepartmentShowcaseFragment on ShowcaseDepartment {
+  id
+  name
+  slug
+  menuImage
+  avatarImage
+  children {
+    id
+    name
+    slug
+  }
+}
+
+fragment DynamicAtributeFragment on AppDynamicConsumerAttributeConfiguration {
+  label
+  mandatory
+  name
+  options {
+    label
+    value
+  }
+  type
+}
+
+fragment FlyerFragment on CurrentFlyer {
+  description
+  flyerPage {
+    image
+    thumbnail
+  }
+  title
+}
+
+fragment HighlightFragment on AppHighlightedOffer {
+  id
+  bannerImage
+  displayTitle
+  iconImage
+  minOffersToShow
+}
+
+fragment MinProductFragment on EcommerceProduct {
+  id
+  modelId
+  name
+  slug
+  image
+  price
+  priceWithDiscount
+  quantityDescription
+  discount
+  initialWeight
+  incrementalWeight
+  brand
+  stock
+  limitSaleCart
+  expirationDate
+  department
+  unitOfMeasurement {
+    name
+    abbreviation
+  }
+  variants {
+    id
+    name
+    percentage
+    default
+  }
+  wholesale {
+    price
+    minimunQuantity
+  }
+  clubSale {
+    minimunQuantity
+    maximunQuantity
+    discount
+    price
+    priceWithDiscount
+    endDate
+  }
+}
+
+fragment MinProductShowcaseFragment on ProductShowcase {
+  id: storeProductEcommerceId
+  productEcommerceId
+  name
+  slug
+  image
+  price
+  priceWithDiscount
+  quantityDescription
+  discount
+  initialWeight
+  incrementalWeight
+  brand
+  stock
+  limitSaleCart
+  expirationDate
+  department
+  measure
+  measureAcronym
+  variations {
+    ecommerceId
+    name
+    percentage
+    isDefault
+  }
+  wholesale {
+    price
+    minimunQuantity
+  }
+  clubSale {
+    minimunQuantity
+    maximunQuantity
+    discount
+    price
+    priceWithDiscount
+    endDate
+  }
+  sale {
+    ...ShowcaseProductOfferFragment
+  }
+}
+
+fragment NewCartItem on CartItem {
+  __typename
+  id
+  quantity
+  price
+  discount
+  acceptSimilar
+  remarks
+  variant {
+    id
+    percentage
+    name
+    default
+  }
+  product {
+    id
+  }
+}
+
+fragment PurchaseFragment on EconomizometerPurchase {
+  purchase_id
+  total_spend
+  total_discount
+  date
+  cashback_earned
+  points_earned
+  receipt_number
+  time
+  unit {
+    name
+  }
+}
+
+fragment RaffleFragment on Raffle {
+  _id
+  status
+  banner_url
+  title
+  start_date
+  register_number
+  app_description
+  rules {
+    type
+    acceleration_operation
+    acceleration_value
+    value
+    totalProducts
+    totalProductGroups
+  }
+  prizes {
+    _id
+    image_url
+    title
+    raffle_date
+    eligibility_start_date
+    eligibility_end_date
+    status
+    winners {
+      document_no
+      email
+    }
+  }
+  rules_url
+  max_numbers_per_person
+  max_numbers_per_coupon
+  max_base_numbers_per_coupon
+  end_date
+  units {
+    _id
+    name
+  }
+  is_optin_accepted
+  terms
+}
+
+fragment RaffleProductGroupFragment on RaffleProductGroup {
+  id: uuid
+  name
+  products {
+    image
+    ean
+  }
+  image_url
+  trigger_value
+  acceleration_value
+  max_per_coupon_value
+}
+
+fragment RecipeItemFragment on RecipeItem {
+  id
+  modelId
+  name
+  slug
+  image
+  price
+  priceWithDiscount
+  quantityDescription
+  discount
+  initialWeight
+  incrementalWeight
+  brand
+  stock
+  limitSaleCart
+  expirationDate
+  department
+  priorityQuantity
+  priorityVariant {
+    id
+    name
+    percentage
+    default
+  }
+  unitOfMeasurement {
+    name
+    abbreviation
+  }
+  variants {
+    id
+    name
+    percentage
+    default
+  }
+  wholesale {
+    price
+    minimunQuantity
+  }
+  clubSale {
+    minimunQuantity
+    maximunQuantity
+    discount
+    price
+    priceWithDiscount
+    endDate
+  }
+}
+
+fragment ShowcaseProductOfferFragment on ShowcaseProductOffer {
+  price
+  salesChannel
+  discountedPrice
+  id
+  sku
+  type
+  personalized
+  groupSaleId
+  consumedSales
+  startDate
+  endDate
+  percentageDiscount
+  offer {
+    ... on ShowcaseGeneralOffer {
+      minimumPerPurchase
+      maximumPerClient
+    }
+    ... on ShowcaseTakepayOffer {
+      minimumPerPurchase
+      maximumPerClient
+      take
+      pay
+    }
+  }
+  integrityCheck
+}
+
+fragment StoreFragment on Store {
+  id
+  ecommerceId
+  clubId
+  clubOfferImage
+  paymentReservation
+  name
+  active
+  cnpj
+  phone
+  whatsapp
+  slug
+  logoMobile
+  logo
+  orderReview
+  headOffice
+  customCartObservation
+  itemsObservation
+  observationPaymentPickUp
+  observationStepTimePickUp
+  observationPaymentDelivery
+  observationStepTimeDelivery
+  validPhoneRequiredForOnlinePayment
+  alternativeLabel
+  useClearSale
+  fingerprintClearsale
+  externalSalesAllowed
+  requireAddressOnReceipt
+  notesFooter
+  observationInProduct
+  showProporcionalPrice
+  requireConsumerDocOnReceipt
+  blockSuspiciousUsers
+  logisticType
+  consumerLocationRadius
+  roundingMethod
+  roundingLocation
+  coordinates {
+    lat
+    lng
+  }
+  address {
+    postalCode
+    street
+    neighborhood
+    number
+    complement
+    city {
+      id
+      name
+      state {
+        name
+        federativeUnit
+      }
+    }
+  }
+}
+
+fragment UnitFragment on Unit {
+  _id
+  address
+  ecommerce_id
+  id_erp
+  mobile
+  name
+  address_components {
+    city
+    city_name
+    complement
+    federative_unit
+    federative_unit_name
+    neighborhood
+    number
+    postal_code
+    street
+  }
+  location {
+    coordinates
+    type
+  }
+}
+
+fragment VoucherFragment on ConsumerVoucher {
+  _id
+  product_description
+  points
+  money
+  product_description
+  image
+  final_date
+  exchange_code
+  activated_at
+  user_limit
+  available_on_user_unit
+  expires_at
+  activated_unit {
+    _id
+    name
+    address
+  }
+  units {
+    _id
+    name
+  }
+}

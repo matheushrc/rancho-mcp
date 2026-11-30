@@ -134,7 +134,23 @@ query {
 
 ---
 
+## ecommerceProduct
+
+Um produto só (fonte: consulta, 29/11/2026). Assinatura: `ecommerceProduct(id: ID, modelId: ID, storeId: ID)`, retorno `EcommerceProduct`. Os três são `ID` anulável (não obrigatórios); variáveis `String` dão 400 `invalid query`.
+
+| Forma | Resultado |
+| --- | --- |
+| `id` (`storeId` opcional) | produto |
+| `modelId` + `storeId` | produto |
+| `modelId` sem `storeId` | erro `Field storeId is required` |
+
+O app usa `ecommerceProduct(id: ID!)`. Serve para resolver o `modelId` dos itens de [listas](listas.md).
+
+---
+
 ## Tipos
+
+Nomes reais pelo `__typename` (fonte: consulta, 29/11/2026). As listas de campos são parciais: o app usa também `departmentId`, `departmentSlug` e `description` em `EcommerceProduct`. `wholesale` vem como lista de `WholesalePrice` (`[]` sem atacado) e `children` de `StoreDepartment` é `[ChildDepartment!]` (fonte: consulta, 29/11/2026, loja 1).
 
 ### Store
 
@@ -151,12 +167,12 @@ hasPickUp: Boolean
 hasOnlinePayment: Boolean
 active: Boolean
 logo: String
-address: Address
-coordinates: LatLng
-departments: [Department!]
+address: StoreAddress
+coordinates: Coordinates
+departments: [StoreDepartment!]
 ```
 
-### Product
+### EcommerceProduct
 
 ```
 id: ID!
@@ -180,11 +196,11 @@ expiration: Boolean
 expirationDate: String
 unitOfMeasurement: UnitOfMeasurement
 variants: [ProductVariant!]
-wholesale: Wholesale
+wholesale: [WholesalePrice]
 clubSale: ClubSale
 ```
 
-### Department
+### StoreDepartment
 
 ```
 id: ID!
@@ -192,7 +208,7 @@ name: String!
 slug: String!
 avatarImage: String
 menuImage: String
-children: [Department!]
+children: [ChildDepartment!]
 ```
 
 ### ProductSortByType (enum)
