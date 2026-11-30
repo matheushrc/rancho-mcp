@@ -1,7 +1,8 @@
 # Brasão: autenticação
 
 Login com CPF e senha. O `accessToken` devolvido vai nas outras operações autenticadas como
-`Authorization: Bearer <token>`. É a mutation da tool `login` em `src/servers/brasao.py`.
+`Authorization: Bearer <token>`. É a mutation da tool `login`, com o texto em
+`src/queries/brasao.py` (`BrasaoQueries.LOGIN`).
 
 > Validação de 29/11/2026 (fonte: consulta): não executada, para não fazer login com credencial real.
 

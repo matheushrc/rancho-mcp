@@ -10,6 +10,9 @@ verificado no código em 29/11/2026 (fonte: repositório).
 Cada arquivo de `src/servers/` é um servidor `MCPServer` (`mcp` 2.x) independente, executado com
 `uv run --directory <raiz do repo> python src/servers/<nome>.py`.
 
+O servidor só cria o `MCPServer` e registra a lista de tools dele (`BRASAO_TOOLS` ou
+`RANCHO_TOOLS`, de `src/tools/__init__.py`) com `add_tool`.
+
 | Servidor | Arquivo | Papel |
 | --- | --- | --- |
 | `brasao` | `src/servers/brasao.py` | Só o Brasão: lojas, departamentos, busca, login e carrinho. |
@@ -19,9 +22,9 @@ Cada arquivo de `src/servers/` é um servidor `MCPServer` (`mcp` 2.x) independen
 
 ## Suporte por mercado no `rancho`
 
-Cada tool do `rancho` roteia por `supermarket` (hoje só `"brasao"`). A combinação sem
-implementação chama `_not_supported`, que levanta `NotImplementedError`; o SDK devolve a
-mensagem ao modelo como erro da tool.
+Cada tool do `rancho` (`src/tools/rancho.py`) roteia por `supermarket` (hoje só `"brasao"`). A
+combinação sem implementação chama `not_supported` (`src/tools/base.py`), que levanta
+`NotImplementedError`; o SDK devolve a mensagem ao modelo como erro da tool.
 
 | Tool | Brasão |
 | --- | --- |
@@ -34,7 +37,21 @@ mensagem ao modelo como erro da tool.
 | `add_to_cart` | sim |
 | `set_item_remark` | sim |
 
-Para incluir um mercado, siga a docstring do topo de `src/servers/rancho.py`.
+Para incluir um mercado, siga a docstring do topo de `src/tools/rancho.py`.
+
+---
+
+## Camadas
+
+| Camada | Pasta | Papel |
+| --- | --- | --- |
+| Servidores | `src/servers/` | Criam o `MCPServer` e registram as tools. |
+| Tools | `src/tools/` | Assinatura e docstring de cada tool (o contrato com o modelo), um módulo por servidor; `base.py` tem o `Supermarket` e o `not_supported`. |
+| Repositories | `src/repositories/` | Acesso à API de cada mercado: envio da requisição, erros GraphQL e conversão nos modelos. |
+| Queries | `src/queries/` | Texto das operações de cada mercado, uma classe por mercado (`BrasaoQueries`). |
+| Modelos | `src/models/` | Modelos Pydantic devolvidos pelas tools. |
+
+As duas pastas de tools usam o mesmo repository: a lógica de cada mercado existe uma vez só.
 
 ---
 
@@ -49,7 +66,7 @@ Para incluir um mercado, siga a docstring do topo de `src/servers/rancho.py`.
 ## Modelos
 
 - `src/models/produto.py`: `Produto`, base comum (nome, marca, preço, quantidade, unidade e
-  razão), e o tipo `UnitTypes`.
+  razão), `Razao`, resultado de `calculate_ratio`, e o tipo `UnitTypes`.
 - `src/models/brasao.py`: `BrasaoProduct`, `Cart` e `CartItem`.
 
 ---

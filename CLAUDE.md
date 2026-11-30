@@ -19,9 +19,15 @@ respostas, logs ou mensagens de erro.
 
 ## Regras de arquitetura
 
-- `src/servers/`: um arquivo por servidor (`brasao.py`, `rancho.py`). O `rancho.py`
-  roteia cada tool pelo parâmetro `supermarket`; para incluir um mercado, siga a docstring do
-  topo dele.
+- `src/servers/`: um arquivo por servidor (`brasao.py`, `rancho.py`), que só cria o `MCPServer` e
+  registra a lista de tools dele (`BRASAO_TOOLS`, `RANCHO_TOOLS` de `src/tools/__init__.py`).
+- `src/tools/`: as tools de cada servidor (`brasao.py`, `rancho.py`) e os helpers comuns
+  (`base.py`). As tools do `rancho.py` roteiam pelo parâmetro `supermarket`; para incluir um
+  mercado, siga a docstring do topo dele. Mudar assinatura ou docstring de tool muda o contrato
+  com o modelo.
+- `src/repositories/`: acesso à API de cada mercado (requisição, erros e conversão nos modelos),
+  um módulo por mercado, usado pelas tools dos dois servidores.
+- `src/queries/`: texto das operações GraphQL, uma classe por mercado (`BrasaoQueries`).
 - `src/models/`: modelos Pydantic dos produtos e do carrinho (`brasao.py` e
   `produto.py`, com a base `Produto` e os tipos comuns, como `UnitTypes`).
 - O SDK é o `mcp` 2.x: `MCPServer` de `mcp.server.mcpserver` e logging de
