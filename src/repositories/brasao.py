@@ -120,8 +120,35 @@ def _raise_on_errors(data: dict, operation: str, prefix: str = "GraphQL error") 
         raise ValueError(f"{prefix}: {errors[0].get('message', 'Unknown error')}")
 
 
-def _parse_product(p: dict) -> BrasaoProduct:
+SITE_URL = "https://www.brasao.com.br"
+# `id` da loja -> `slug`, preenchido na primeira busca (ver `_store_slug`).
+_store_slugs: dict[str, str] = {}
+
+
+async def _store_slug(store_id: str) -> str | None:
+    """Slug da loja, que entra no link do produto; `None` se a loja não existir.
+
+    Vem da query de lojas, lida uma vez e guardada em memória. Se a consulta falhar, devolve
+    `None` sem guardar nada, para a busca seguir sem link e tentar de novo na próxima.
+    """
+    if not _store_slugs:
+        try:
+            stores = await list_stores()
+        except (httpx.HTTPError, ValueError, AttributeError) as exc:
+            logger.warning(f"_store_slug: não leu as lojas ({type(exc).__name__})")
+            return None
+        _store_slugs.update({str(s["id"]): s["slug"] for s in stores if s.get("slug")})
+    return _store_slugs.get(store_id)
+
+
+def _parse_product(p: dict, store_slug: str | None = None) -> BrasaoProduct:
+    """Converte o produto da API; `link` só sai com o slug da loja e o `modelId`."""
     uom = p.get("unitOfMeasurement")
+    link = (
+        f"{SITE_URL}/{store_slug}/produto/m/{p['slug']}-{p['modelId']}"
+        if store_slug and p.get("modelId") and p.get("slug")
+        else None
+    )
     return BrasaoProduct(
         id=str(p["id"]),
         model_id=str(p["modelId"]) if p.get("modelId") else None,
@@ -138,6 +165,7 @@ def _parse_product(p: dict) -> BrasaoProduct:
         stock=p.get("stock"),
         weighable=p.get("weighable"),
         unit_of_measurement=uom["abbreviation"] if uom else None,
+        link=link,
     )
 
 
@@ -295,7 +323,8 @@ async def search_products(
     }
     data = await _graphql(BrasaoQueries.SEARCH_PRODUCTS, variables)
     result = data.get("data", {}).get("ecommerceProducts", {})
-    products = [_parse_product(p) for p in result.get("products", [])]
+    store_slug = await _store_slug(store_id)
+    products = [_parse_product(p, store_slug) for p in result.get("products", [])]
     api_count = len(products)
 
     term_words = _term_words(search)
