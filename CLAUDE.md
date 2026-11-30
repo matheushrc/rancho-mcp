@@ -9,7 +9,10 @@ tools com o parâmetro `supermarket` (hoje só o Brasão).
 - Rodar um servidor via stdio: `uv run --directory <raiz do repo> python src/servers/<nome>.py`.
   Os dois estão registrados no escopo de usuário do Claude Code com esse comando; confira com
   `claude mcp list`.
-- Lint: `uv run ruff check src` e `uv run ruff format src`.
+- Lint: `uv run ruff check src scripts` e `uv run ruff format src scripts`.
+- Sumário dos docs: `uv run python scripts/docs_sumario.py` regenera o `docs/SUMARIO.md`, e
+  `--check` confere se ele e os divisores `---` estão em dia (não há pre-commit; rode à mão).
+  Consulte o `docs/SUMARIO.md` antes de abrir um doc e leia só o intervalo de linhas da seção.
 - Para checar se um servidor sobe sem cliente MCP, importe-o e liste as tools:
   `uv run python -c "import asyncio, src.servers.rancho as m; print(asyncio.run(m.mcp.list_tools()))"`.
 
