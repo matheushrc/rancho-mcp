@@ -147,7 +147,7 @@ mutation SaveCartOfflinePaymentMethod(
 }
 ```
 
-> `paymentMethodId: "24"` corresponde a PIX na retirada.
+> Os IDs de pagamento estão na tabela de [AllPaymentMethods](#allpaymentmethods-query).
 
 ---
 
@@ -239,6 +239,17 @@ query AllPaymentMethods($storeId: ID!) {
   }
 }
 ```
+
+**IDs de pagamento** (`4`, `9` e `23`: fonte: consulta autenticada, loja 1, 29/11/2026):
+
+| ID | Nome devolvido | Tipo |
+| --- | --- | --- |
+| `4` | `credit_card` | online (`cartOnlinePaymentMethods`) |
+| `9` | Cartão De Débito | offline (`cartOfflinePaymentMethods`) |
+| `23` | PIX na entrega | offline |
+| `24` | PIX na retirada | offline (fonte: repositório, histórico do git, 29/11/2026; não veio na consulta da loja 1) |
+
+Inferência: os IDs e a lista offline dependem da loja e do tipo de entrega do carrinho; a fonte de verdade é o `AllPaymentMethods`.
 
 ---
 

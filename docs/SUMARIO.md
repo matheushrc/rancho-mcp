@@ -7,6 +7,13 @@ Gerado por `scripts/docs_sumario.py`; não edite à mão. Leia o trecho com Read
 ## README.md — (sem título)
 
 
+## apps/brasao-android/README.md — App Android do Brasão
+
+- `1-32` App Android do Brasão
+  - `7-11` APKs
+  - `13-23` Scripts
+  - `25-32` Versão nova do app
+
 ## docs/ARCHITECTURE.md — Arquitetura
 
 - `1-72` Arquitetura
@@ -22,20 +29,20 @@ Gerado por `scripts/docs_sumario.py`; não edite à mão. Leia o trecho com Read
 
 ## docs/PADRAO-DOCS.md — Padrão dos docs
 
-- `1-77` Padrão dos docs
-  - `7-25` Pastas e docs donos
-  - `27-42` Estrutura de um arquivo
-  - `44-52` Conteúdo
-  - `54-62` Informação nova do autor
-  - `64-77` Como incluir ou alterar algo
+- `1-75` Padrão dos docs
+  - `7-23` Pastas e docs donos
+  - `25-40` Estrutura de um arquivo
+  - `42-50` Conteúdo
+  - `52-60` Informação nova do autor
+  - `62-75` Como incluir ou alterar algo
 
 ## docs/apis/brasao/README.md — Brasão Supermercados: API GraphQL
 
-- `1-66` Brasão Supermercados: API GraphQL
-  - `24-30` Endpoint
-  - `32-39` Headers Obrigatórios
-  - `41-54` IDs de Lojas
-  - `56-66` Notas
+- `1-65` Brasão Supermercados: API GraphQL
+  - `23-29` Endpoint
+  - `31-38` Headers Obrigatórios
+  - `40-53` IDs de Lojas
+  - `55-65` Notas
 
 ## docs/apis/brasao/auth.md — Brasão: autenticação
 
@@ -69,16 +76,16 @@ Gerado por `scripts/docs_sumario.py`; não edite à mão. Leia o trecho com Read
 
 ## docs/apis/brasao/checkout.md — Brasão: checkout
 
-- `1-395` Brasão: checkout
+- `1-406` Brasão: checkout
   - `14-64` SaveCartDeliveryType (mutation)
   - `66-107` SaveCartPickUpSchedule (mutation)
   - `109-152` SaveCartOfflinePaymentMethod (mutation)
   - `154-194` CartPickUpSchedule (query)
-  - `196-243` AllPaymentMethods (query)
-  - `245-272` CartDeliveryTypes (query)
-  - `274-305` SaveCartRemarks (mutation)
-  - `307-382` CreateCartOrder (mutation)
-  - `384-395` Configurações de Entrega
+  - `196-254` AllPaymentMethods (query)
+  - `256-283` CartDeliveryTypes (query)
+  - `285-316` SaveCartRemarks (mutation)
+  - `318-393` CreateCartOrder (mutation)
+  - `395-406` Configurações de Entrega
 
 ## docs/apis/brasao/conteudo.md — Brasão: conteúdo do site
 
@@ -338,6 +345,4 @@ Gerado por `scripts/docs_sumario.py`; não edite à mão. Leia o trecho com Read
 - `.claude/agents/claude-docs-writer.md` — Documentador
 - `.github/agents/mercado.agent.md` — (sem título)
 - `CLAUDE.md` — Diretrizes do repositório
-- `docs/.old-docs/brasao-api/README.md` — Exploração da API do Brasão (arquivo)
-- `docs/.old-docs/brasao-api/operacoes-supostas.md` — Operações supostas do Brasão (arquivo)
 - `prompts/system.prompt.md` — (sem título)

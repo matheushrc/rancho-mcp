@@ -57,7 +57,7 @@ POST https://fed-gateway.mercafacil.com/graphql
 - **Site e app** compartilham o gateway. O site é um app Next.js único da Mercafacil para todos os mercados, com rotas `[lang]/[tenant]/[store]` e 38 operações nos 55 chunks (fonte: repositório, 29/11/2026). O app tem mais operações: [operacoes-app.graphql](operacoes-app.graphql).
 - **Introspection desabilitada**: `__schema` devolve `introspection has been disabled` (fonte: consulta, 29/11/2026).
 - **Autenticação**: Operações de carrinho, pedidos e dados do consumidor requerem JWT no header `Authorization: Bearer <token>`
-- **Sessão via Cookie** (não verificado): O site também usa cookies para manter sessão; para automação, capture o cookie `next-auth.session-token`
+- **Sessão via Cookie** (fonte: consulta, 29/11/2026): depois do login, o site guarda a sessão em três cookies httpOnly de `www.brasao.com.br`: `token` (JWT), `refreshToken` e `session_http_only`. Não usa `next-auth.session-token` nem `__MFTOKEN__`, e não guarda token em `localStorage` nem em `sessionStorage`. A automação não precisa dos cookies: use o `accessToken` do `login` ([auth.md](auth.md)).
 - **Rate limiting** (não verificado): API pode limitar requisições excessivas
 - **Backend** (inferência): NestJS com Apollo Server Federation
 - **Pedido mínimo**: veja [checkout.md](checkout.md#configurações-de-entrega).
