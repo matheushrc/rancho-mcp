@@ -16,7 +16,7 @@ tools com o parâmetro `supermarket` (hoje só o Brasão).
 - Para checar se um servidor sobe sem cliente MCP, importe-o e liste as tools:
   `uv run python -c "import asyncio, src.servers.rancho as m; print(asyncio.run(m.mcp.list_tools()))"`.
 
-O `.env` tem as credenciais do Brasão (`BRASAO_CPF`, `BRASAO_PASS`), e `.playwright-mcp/` tem
+O `.env` tem as credenciais do Brasão (`BRASAO_USER`, `BRASAO_PASSWORD`), e `.playwright-mcp/` tem
 tokens e IDs de sessão no texto. Mantenha-os fora do versionamento e nunca exiba seus valores em
 respostas, logs ou mensagens de erro.
 
@@ -46,7 +46,7 @@ respostas, logs ou mensagens de erro.
   mensagem ao modelo; outra exceção chega como "Error executing tool <nome>", sem o texto. Para um
   erro que o modelo precisa ler, levante `ToolError`. Não monte stacktrace no texto da resposta nem
   coloque credencial na mensagem de erro.
-- O login usa `BRASAO_CPF` e `BRASAO_PASS` do ambiente ou do `.env`; nenhuma tool recebe
+- O login usa `BRASAO_USER` e `BRASAO_PASSWORD` do ambiente ou do `.env`; nenhuma tool recebe
   credencial ou token. Não registre esses valores em log.
 - `CreateCartOrder` envia o pedido de verdade ao supermercado, e `CancelOrder` não cancela com o
   usuário cliente: um pedido enviado não tem volta pela API. Nunca execute `CreateCartOrder`, nem

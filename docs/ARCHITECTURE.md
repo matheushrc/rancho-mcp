@@ -78,8 +78,9 @@ autenticação própria; a porta não deve ser publicada fora do loopback.
 
 ## Autenticação
 
-- O servidor lê `BRASAO_CPF` e `BRASAO_PASS` do ambiente ou do `.env` na raiz (o ambiente vence),
-  só quando uma tool precisa. Credencial ausente vira um erro que cita só os nomes das variáveis.
+- O servidor lê `BRASAO_USER` (o CPF do login) e `BRASAO_PASSWORD` do ambiente ou do `.env` na raiz
+  (o ambiente vence), só quando uma tool precisa. Credencial ausente vira um erro que cita só os
+  nomes das variáveis.
 - Faz o login e guarda o token numa sessão (`BrasaoSession`, em `src/tools/session.py`), criada no
   `lifespan` do `MCPServer`. As tools autenticadas leem a sessão por um parâmetro `ctx: Context`,
   que fica fora do schema da tool.

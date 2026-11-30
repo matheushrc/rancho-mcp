@@ -1,7 +1,7 @@
 """Sessão do Brasão compartilhada pelas tools: login pela conta do `.env`, sob demanda.
 
 O `lifespan` dos servidores cria uma `BrasaoSession` e as tools autenticadas a leem pelo
-parâmetro `ctx: Context` (fora do schema da tool). A sessão lê `BRASAO_CPF` e `BRASAO_PASS` do
+parâmetro `ctx: Context` (fora do schema da tool). A sessão lê `BRASAO_USER` e `BRASAO_PASSWORD` do
 ambiente ou do `.env` na raiz do repositório (o ambiente tem precedência), faz o login na
 primeira necessidade e guarda o token. Nada disso vai para log nem para mensagem de erro.
 
@@ -56,14 +56,16 @@ def _expires_at(token: str) -> float | None:
 
 def _credentials() -> tuple[str, str]:
     load_dotenv(ROOT / ".env", override=False)
-    cpf, password = os.environ.get("BRASAO_CPF"), os.environ.get("BRASAO_PASS")
-    missing = [n for n, v in (("BRASAO_CPF", cpf), ("BRASAO_PASS", password)) if not v]
-    if missing or cpf is None or password is None:
+    user, password = os.environ.get("BRASAO_USER"), os.environ.get("BRASAO_PASSWORD")
+    missing = [
+        n for n, v in (("BRASAO_USER", user), ("BRASAO_PASSWORD", password)) if not v
+    ]
+    if missing or user is None or password is None:
         raise ToolError(
             f"Missing Brasão credentials: {' and '.join(missing)} not set. "
             "Define them in the server environment or in the .env file at the repository root."
         )
-    return cpf, password
+    return user, password
 
 
 async def _anticipated[T](awaitable: Awaitable[T]) -> T:
@@ -105,9 +107,9 @@ class BrasaoSession:
             rejected = self._login_rejected
             if rejected is not None and time.monotonic() < rejected[1]:
                 raise ToolError(rejected[0])
-            cpf, password = _credentials()
+            user, password = _credentials()
             try:
-                result = await _anticipated(repo.login(cpf, password))
+                result = await _anticipated(repo.login(user, password))
             except ToolError as exc:
                 # `ValueError` é a recusa da API; falha de rede (`httpx`) não entra na espera
                 if isinstance(exc.__cause__, ValueError):

@@ -4,7 +4,7 @@ Transporte: stdio por padrão; `--transport http` (ou `MCP_TRANSPORT=http`) sobe
 HTTP em `http://127.0.0.1:8765/mcp`. Host e porta: `--host`/`MCP_HOST` e
 `--port`/`BRASAO_MCP_PORT`. Detalhes e segurança em `src/servers/runner.py`.
 
-Login: as tools autenticadas usam a conta de `BRASAO_CPF` e `BRASAO_PASS` (ambiente ou `.env`
+Login: as tools autenticadas usam a conta de `BRASAO_USER` e `BRASAO_PASSWORD` (ambiente ou `.env`
 na raiz do repositório), com o login feito sob demanda (`src/tools/session.py`).
 """
 

@@ -1,6 +1,6 @@
 # Os dois servidores MCP em HTTP, a partir da mesma imagem. As portas ficam só no loopback do
 # host: os servidores não têm autenticação própria.
-# As credenciais (BRASAO_CPF, BRASAO_PASS) vêm do .env, que não entra na imagem.
+# As credenciais (BRASAO_USER, BRASAO_PASSWORD) vêm do .env, que não entra na imagem.
 
 x-mcp: &mcp
   build: .

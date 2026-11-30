@@ -18,15 +18,15 @@ Gerado por `scripts/docs_sumario.py`; não edite à mão. Leia o trecho com Read
 
 ## docs/ARCHITECTURE.md — Arquitetura
 
-- `1-135` Arquitetura
+- `1-136` Arquitetura
   - `8-24` Servidores
   - `26-58` Tools e suporte por mercado
   - `60-77` Transporte
-  - `79-92` Autenticação
-  - `94-103` Erros
-  - `105-117` Camadas
-  - `119-125` Integração com cada mercado
-  - `127-135` Modelos
+  - `79-93` Autenticação
+  - `95-104` Erros
+  - `106-118` Camadas
+  - `120-126` Integração com cada mercado
+  - `128-136` Modelos
 
 ## docs/KNOWN_PROBLEMS.md — Problemas conhecidos
 
