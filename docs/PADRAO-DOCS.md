@@ -18,7 +18,7 @@ Cada fato mora num só doc dono; os outros só apontam com link para ele.
 | App Android do Brasão: APKs e scripts que leem o app | `apps/brasao-android/README.md` |
 | Uso do projeto | `README.md` |
 | Regras para agentes | `CLAUDE.md` |
-| Prompt do agente de compras | `prompts/system.prompt.md` e `.github/agents/mercado.agent.md` |
+| Prompt do agente de compras | `prompts/system.prompt.md`, `.claude/agents/mercado.md` e o campo `instructions` dos servidores, em `src/tools/instructions.py` |
 
 ---
 
@@ -32,9 +32,8 @@ Cada fato mora num só doc dono; os outros só apontam com link para ele.
 - `---` na linha 1 vira frontmatter YAML: o divisor nunca vem antes do H1.
 - Um tema por seção.
 - Ficam fora dos divisores, e no sumário aparecem só com o título: `CLAUDE.md`,
-  `.claude/**`, `prompts/**` e `.github/**` (os dois últimos são prompts lidos pelo agente de
-  compras). O `docs/SUMARIO.md`, gerado, também fica fora. Os `.md` de `docs/apis/**`
-  seguem a regra.
+  `.claude/**` e `prompts/**` (prompts: um divisor mudaria o texto deles). O `docs/SUMARIO.md`,
+  gerado, também fica fora. Os `.md` de `docs/apis/**` seguem a regra.
 - Os comandos que corrigem e conferem os divisores estão em "Como incluir ou alterar algo".
 
 ---

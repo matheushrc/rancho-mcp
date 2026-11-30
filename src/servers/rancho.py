@@ -11,11 +11,11 @@ from mcp.server.mcpserver.utilities.logging import configure_logging
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
-from src.tools import RANCHO_TOOLS
+from src.tools import RANCHO_INSTRUCTIONS, RANCHO_TOOLS
 
 configure_logging(level="INFO")
 
-mcp = MCPServer(name="rancho")
+mcp = MCPServer(name="rancho", instructions=RANCHO_INSTRUCTIONS)
 for tool in RANCHO_TOOLS:
     mcp.add_tool(tool)
 

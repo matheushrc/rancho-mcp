@@ -16,12 +16,12 @@ Gerado por `scripts/docs_sumario.py`; não edite à mão. Leia o trecho com Read
 
 ## docs/ARCHITECTURE.md — Arquitetura
 
-- `1-72` Arquitetura
-  - `8-21` Servidores
-  - `23-42` Suporte por mercado no `rancho`
-  - `44-56` Camadas
-  - `58-64` Integração com cada mercado
-  - `66-72` Modelos
+- `1-75` Arquitetura
+  - `8-24` Servidores
+  - `26-45` Suporte por mercado no `rancho`
+  - `47-59` Camadas
+  - `61-67` Integração com cada mercado
+  - `69-75` Modelos
 
 ## docs/KNOWN_PROBLEMS.md — Problemas conhecidos
 
@@ -29,12 +29,12 @@ Gerado por `scripts/docs_sumario.py`; não edite à mão. Leia o trecho com Read
 
 ## docs/PADRAO-DOCS.md — Padrão dos docs
 
-- `1-75` Padrão dos docs
+- `1-74` Padrão dos docs
   - `7-23` Pastas e docs donos
-  - `25-40` Estrutura de um arquivo
-  - `42-50` Conteúdo
-  - `52-60` Informação nova do autor
-  - `62-75` Como incluir ou alterar algo
+  - `25-39` Estrutura de um arquivo
+  - `41-49` Conteúdo
+  - `51-59` Informação nova do autor
+  - `61-74` Como incluir ou alterar algo
 
 ## docs/apis/brasao/README.md — Brasão Supermercados: API GraphQL
 
@@ -343,6 +343,6 @@ Gerado por `scripts/docs_sumario.py`; não edite à mão. Leia o trecho com Read
 - `.claude/agents/claude-docs-auditor.md` — Auditor de docs
 - `.claude/agents/claude-docs-reviewer.md` — Revisor de docs
 - `.claude/agents/claude-docs-writer.md` — Documentador
-- `.github/agents/mercado.agent.md` — (sem título)
+- `.claude/agents/mercado.md` — Agente de compras
 - `CLAUDE.md` — Diretrizes do repositório
 - `prompts/system.prompt.md` — (sem título)

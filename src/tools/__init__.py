@@ -1,4 +1,5 @@
 from src.tools import brasao, rancho
+from src.tools.instructions import BRASAO_INSTRUCTIONS, RANCHO_INSTRUCTIONS
 
 # Tools do servidor `brasao`, na ordem de registro
 BRASAO_TOOLS = [
@@ -23,4 +24,4 @@ RANCHO_TOOLS = [
     rancho.set_item_remark,
 ]
 
-__all__ = ["BRASAO_TOOLS", "RANCHO_TOOLS"]
+__all__ = ["BRASAO_INSTRUCTIONS", "BRASAO_TOOLS", "RANCHO_INSTRUCTIONS", "RANCHO_TOOLS"]

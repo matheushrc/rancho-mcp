@@ -27,7 +27,6 @@ FORA_DO_ESCOPO: tuple[str, ...] = (
     ".claude/**",
     # Prompts lidos pelo agente de compras: um divisor mudaria o texto deles.
     "prompts/**",
-    ".github/**",
 )
 
 _CERCA = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")

@@ -10,8 +10,11 @@ verificado no código em 29/11/2026 (fonte: repositório).
 Cada arquivo de `src/servers/` é um servidor `MCPServer` (`mcp` 2.x) independente, executado com
 `uv run --directory <raiz do repo> python src/servers/<nome>.py`.
 
-O servidor só cria o `MCPServer` e registra a lista de tools dele (`BRASAO_TOOLS` ou
-`RANCHO_TOOLS`, de `src/tools/__init__.py`) com `add_tool`.
+O servidor só cria o `MCPServer`, com o campo `instructions`, e registra a lista de tools dele
+(`BRASAO_TOOLS` ou `RANCHO_TOOLS`, de `src/tools/__init__.py`) com `add_tool`. O `instructions`
+traz as regras gerais de uso das tools. O texto fica em `src/tools/instructions.py`:
+`BRASAO_INSTRUCTIONS` e `RANCHO_INSTRUCTIONS`, com uma base comum; o `rancho` acrescenta o
+parâmetro `supermarket` e o uso de `calculate_ratio`.
 
 | Servidor | Arquivo | Papel |
 | --- | --- | --- |
