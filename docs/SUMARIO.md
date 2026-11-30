@@ -6,8 +6,8 @@ Gerado por `scripts/docs_sumario.py`; não edite à mão. Leia o trecho com Read
 
 ## README.md — rancho-mcp
 
-- `1-36` rancho-mcp
-  - `8-36` Uso em container
+- `1-37` rancho-mcp
+  - `8-37` Uso em container
 
 ## apps/brasao-android/README.md — App Android do Brasão
 
@@ -18,15 +18,15 @@ Gerado por `scripts/docs_sumario.py`; não edite à mão. Leia o trecho com Read
 
 ## docs/ARCHITECTURE.md — Arquitetura
 
-- `1-167` Arquitetura
+- `1-172` Arquitetura
   - `8-24` Servidores
-  - `26-87` Tools e suporte por mercado
-  - `89-106` Transporte
-  - `108-122` Autenticação
-  - `124-133` Erros
-  - `135-147` Camadas
-  - `149-155` Integração com cada mercado
-  - `157-167` Modelos
+  - `26-92` Tools e suporte por mercado
+  - `94-111` Transporte
+  - `113-127` Autenticação
+  - `129-138` Erros
+  - `140-152` Camadas
+  - `154-160` Integração com cada mercado
+  - `162-172` Modelos
 
 ## docs/KNOWN_PROBLEMS.md — Problemas conhecidos
 

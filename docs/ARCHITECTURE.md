@@ -18,21 +18,20 @@ traz as regras gerais de uso das tools. O texto fica em `src/tools/instructions.
 
 | Servidor | Arquivo | Papel |
 | --- | --- | --- |
-| `brasao` | `src/servers/brasao.py` | Só o Brasão: lojas, departamentos, busca, carrinho, pedidos, listas de compras e checkout (com o envio do pedido). |
+| `brasao` | `src/servers/brasao.py` | Só o Brasão: departamentos, busca, carrinho, pedidos, listas de compras e checkout (com o envio do pedido). |
 | `rancho` | `src/servers/rancho.py` | Tools com o parâmetro `supermarket`, pronto para mais de um mercado; hoje só o Brasão. |
 
 ---
 
 ## Tools e suporte por mercado
 
-O `brasao` tem 21 tools e o `rancho` tem 22: as mesmas, mais `calculate_ratio`. Nas tools do
+O `brasao` tem 20 tools e o `rancho` tem 21: as mesmas, mais `calculate_ratio`. Nas tools do
 `rancho` (`src/tools/rancho.py`), o parâmetro `supermarket` (hoje só `"brasao"`) escolhe o mercado;
 a `calculate_ratio` não o recebe, porque não depende do mercado. A combinação sem implementação
 chama `not_supported` (`src/tools/base.py`; ver "Erros").
 
 | Grupo | Tool | Brasão |
 | --- | --- | --- |
-| Catálogo | `list_stores` | sim |
 | Catálogo | `search_products` | sim |
 | Catálogo | `list_departments` | sim |
 | Catálogo | `calculate_ratio` (só no `rancho`) | não depende do mercado |
@@ -42,7 +41,7 @@ chama `not_supported` (`src/tools/base.py`; ver "Erros").
 | Pedidos | `list_orders` (resumo paginado dos pedidos, sem itens) | sim |
 | Pedidos | `get_order` (todos os itens de um pedido) | sim |
 | Listas de compras | `list_shopping_lists` | sim |
-| Listas de compras | `get_shopping_list` (itens com produto e link, numa loja) | sim |
+| Listas de compras | `get_shopping_list` (itens com produto e link, na loja configurada) | sim |
 | Listas de compras | `create_shopping_list` | sim |
 | Listas de compras | `add_to_shopping_list` (pelo `model_id`) | sim |
 | Listas de compras | `remove_from_shopping_list` | sim |
@@ -54,6 +53,12 @@ chama `not_supported` (`src/tools/base.py`; ver "Erros").
 | Checkout | `set_order_remarks` (observação do pedido inteiro) | sim |
 | Checkout | `get_checkout_summary` (o que `create_order` enviaria) | sim |
 | Checkout | `create_order` (envia o pedido real) | sim |
+
+A loja que todas as tools usam vem de `BRASAO_STORE_ID` (ambiente ou `.env`, o ambiente vence),
+lida por `brasao_store_id()` em `src/tools/session.py`; o padrão é `"1"` (Brasão Avenida, a única
+loja que entrega hoje e cujo estoque vale; fonte: autor, 30/11/2026). Nenhuma tool recebe
+`store_id`. A tool `list_stores` está desativada (comentada em `src/tools/brasao.py` e
+`src/tools/rancho.py`) e não está nas listas de tools.
 
 `add_to_cart`, `set_item_remark`, as três tools que alteram listas (`create_shopping_list`,
 `add_to_shopping_list` e `remove_from_shopping_list`) e as de checkout que gravam no carrinho

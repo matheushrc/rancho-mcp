@@ -19,7 +19,8 @@ Estado verificado em 30/11/2026 (fonte: repositório e consulta).
   [Transporte](docs/ARCHITECTURE.md#transporte)). As portas são publicadas só no loopback do host:
   `127.0.0.1:8765` (`brasao`) e `127.0.0.1:8766` (`rancho`), com o endpoint `/mcp`. Os serviços
   têm `restart: unless-stopped`.
-- As credenciais (`BRASAO_USER` e `BRASAO_PASSWORD`) vêm do `.env` pelo `env_file`. Escreva os
+- As credenciais (`BRASAO_USER` e `BRASAO_PASSWORD`) e a loja (`BRASAO_STORE_ID`, opcional; ver
+  [Tools e suporte por mercado](docs/ARCHITECTURE.md#tools-e-suporte-por-mercado)) vêm do `.env` pelo `env_file`. Escreva os
   valores entre aspas simples: sem aspas, o compose tenta interpolar `$` nos valores, e o aviso que
   ele imprime mostra trecho da senha. Com aspas simples o compose não interpola, e o python-dotenv
   lê o mesmo valor.

@@ -36,7 +36,7 @@ from src.models.produto import Razao, UnitTypes
 from src.repositories import brasao
 from src.repositories.brasao import SortBy
 from src.tools.base import Supermarket, not_supported
-from src.tools.session import brasao_session, receipt_document_no
+from src.tools.session import brasao_session, brasao_store_id, receipt_document_no
 
 # Nome próprio no rancho: é o que aparece em `$defs` no schema da tool
 type BrasaoSortBy = SortBy
@@ -46,7 +46,6 @@ async def search_products(
     supermarket: Supermarket,
     query: str,
     # --- Brasão params ---
-    brasao_store_id: str = "1",
     brasao_page: int = 1,
     brasao_page_size: int = 20,
     brasao_sort_by: BrasaoSortBy = "RELEVANCE",
@@ -71,7 +70,6 @@ async def search_products(
         query: Search term (e.g. "cafe", "arroz integral").
 
         Brasão-specific args:
-            brasao_store_id: Store ID (default "1" = Brasão Avenida).
             brasao_page: Page number (default 1).
             brasao_page_size: Results per page, max 50 (default 20).
             brasao_sort_by: RELEVANCE | LOWER_PRICE | HIGHER_PRICE |
@@ -82,7 +80,7 @@ async def search_products(
     if supermarket == "brasao":
         return await brasao.search_products(
             search=query,
-            store_id=brasao_store_id,
+            store_id=brasao_store_id(),
             page=brasao_page,
             page_size=brasao_page_size,
             sort_by=brasao_sort_by,
@@ -110,8 +108,24 @@ async def calculate_ratio(quantidade: float, preco: float, unidade: UnitTypes) -
     )
 
 
-async def list_stores(supermarket: Supermarket) -> list[dict]:
-    """Lists all available stores for a supermarket.
+# Desativada: a loja é fixa por BRASAO_STORE_ID (hoje só a Avenida entrega), então o modelo não
+# precisa listar as lojas. `brasao.list_stores` segue em uso por `_store_slug`.
+# async def list_stores(supermarket: Supermarket) -> list[dict]:
+#     """Lists all available stores for a supermarket.
+#
+#     Supported supermarkets: "brasao"
+#
+#     Args:
+#         supermarket: Which supermarket to query. Currently only "brasao" is supported.
+#     """
+#     if supermarket == "brasao":
+#         return await brasao.list_stores()
+#
+#     not_supported(supermarket, "list_stores")
+
+
+async def list_departments(supermarket: Supermarket) -> list[dict]:
+    """Lists all product departments of the store.
 
     Supported supermarkets: "brasao"
 
@@ -119,38 +133,22 @@ async def list_stores(supermarket: Supermarket) -> list[dict]:
         supermarket: Which supermarket to query. Currently only "brasao" is supported.
     """
     if supermarket == "brasao":
-        return await brasao.list_stores()
-
-    not_supported(supermarket, "list_stores")
-
-
-async def list_departments(supermarket: Supermarket, store_id: str = "1") -> list[dict]:
-    """Lists all product departments for a store.
-
-    Supported supermarkets: "brasao"
-
-    Args:
-        supermarket: Which supermarket to query. Currently only "brasao" is supported.
-        store_id: Store ID (Brasão default: "1" = Avenida).
-    """
-    if supermarket == "brasao":
-        return await brasao.list_departments(store_id)
+        return await brasao.list_departments(brasao_store_id())
 
     not_supported(supermarket, "list_departments")
 
 
-async def get_cart(supermarket: Supermarket, store_id: str, ctx: Context) -> Cart:
+async def get_cart(supermarket: Supermarket, ctx: Context) -> Cart:
     """Retrieves the current shopping cart of the logged-in account.
 
     Supported supermarkets: "brasao"
 
     Args:
         supermarket: Which supermarket's cart to retrieve.
-        store_id: Store ID the cart belongs to.
     """
     if supermarket == "brasao":
         return await brasao_session(ctx).call(
-            lambda token: brasao.get_cart(store_id, token)
+            lambda token: brasao.get_cart(brasao_store_id(), token)
         )
 
     not_supported(supermarket, "get_cart")
@@ -160,7 +158,6 @@ async def add_to_cart(
     supermarket: Supermarket,
     product_id: str,
     quantity: float,
-    store_id: str,
     ctx: Context,
 ) -> Cart:
     """Adds a product to the cart (or updates its quantity if already present).
@@ -174,13 +171,14 @@ async def add_to_cart(
             adding to it. Use 0 to remove the item. For products sold by weight (unit kg)
             it is in kg and may be fractional (e.g. 0.3); for products sold by unit use a
             whole number, since the API rounds fractions.
-        store_id: Store ID the product belongs to.
     """
     if supermarket == "brasao":
 
         async def operation(token: str) -> Cart:
-            await brasao.add_or_update_cart_item(product_id, quantity, store_id, token)
-            return await brasao.get_cart(store_id, token)
+            await brasao.add_or_update_cart_item(
+                product_id, quantity, brasao_store_id(), token
+            )
+            return await brasao.get_cart(brasao_store_id(), token)
 
         return await brasao_session(ctx).call(operation)
 
@@ -191,7 +189,6 @@ async def set_item_remark(
     supermarket: Supermarket,
     item_id: str,
     remarks: str,
-    store_id: str,
     ctx: Context,
 ) -> dict:
     """Sets or updates the observation/note for a specific cart item.
@@ -202,12 +199,11 @@ async def set_item_remark(
         supermarket: Which supermarket's cart item to annotate.
         item_id: Cart item ID (from get_cart items, NOT the product ID).
         remarks: Note to attach (e.g. "sem pele", "bem passado").
-        store_id: Store ID the cart belongs to.
     """
     if supermarket == "brasao":
         result = await brasao_session(ctx).call(
             lambda token: brasao.set_cart_item_remarks(
-                item_id, remarks, store_id, token
+                item_id, remarks, brasao_store_id(), token
             )
         )
         return {
@@ -292,29 +288,27 @@ async def get_shopping_list(
     supermarket: Supermarket,
     shopping_list_id: str,
     ctx: Context,
-    store_id: str = "1",
     page: int = 1,
     page_size: int = 50,
 ) -> ShoppingListPage:
-    """Retrieves the items of a shopping list, with the product as sold in one store.
+    """Retrieves the items of a shopping list, with the product as sold in the store.
 
     Supported supermarkets: "brasao"
 
     Args:
         supermarket: Which supermarket the list belongs to.
         shopping_list_id: List ID from list_shopping_lists().
-        store_id: Store whose price and stock are shown (Brasão default: "1" = Avenida).
         page: Page number, starting at 1. Defaults to 1.
         page_size: Items per page. Defaults to 50.
 
     Returns:
         Total item count (records) and the items of the page, each with model_id, checked and
-        product (null when the product is not available in that store).
+        product (null when the product is not available in the store).
     """
     if supermarket == "brasao":
         return await brasao_session(ctx).call(
             lambda token: brasao.get_shopping_list(
-                shopping_list_id, token, store_id, page, page_size
+                shopping_list_id, token, brasao_store_id(), page, page_size
             )
         )
 
@@ -425,7 +419,6 @@ async def get_delivery_options(
     supermarket: Supermarket,
     ctx: Context,
     address_id: str | None = None,
-    store_id: str = "1",
 ) -> DeliveryOptions:
     """Lists how the order can be received: delivery or pick-up, with dates and time windows.
 
@@ -434,7 +427,6 @@ async def get_delivery_options(
     Args:
         supermarket: Which supermarket to query.
         address_id: Address for delivery (from list_addresses()). Defaults to the main address.
-        store_id: Store ID (Brasão default: "1" = Avenida).
 
     Returns:
         types (minimum order of each), delivery_options (id, name, shipping_price,
@@ -448,7 +440,9 @@ async def get_delivery_options(
     """
     if supermarket == "brasao":
         return await brasao_session(ctx).call(
-            lambda token: brasao.get_delivery_options(store_id, address_id, token)
+            lambda token: brasao.get_delivery_options(
+                brasao_store_id(), address_id, token
+            )
         )
 
     not_supported(supermarket, "get_delivery_options")
@@ -462,7 +456,6 @@ async def set_delivery(
     address_id: str | None = None,
     delivery_option_id: str | None = None,
     receiver_name: str | None = None,
-    store_id: str = "1",
 ) -> dict:
     """Sets in the real cart how the order is received (delivery or pick-up) and the time window.
 
@@ -487,7 +480,6 @@ async def set_delivery(
         delivery_option_id: Delivery kind id (delivery_options[].id, e.g. Normal). Needed for
             delivery unless the address has a single option.
         receiver_name: Who receives the order. Defaults to the name of the account.
-        store_id: Store ID (Brasão default: "1" = Avenida).
 
     Returns:
         Dict with the API message and what was saved (for pick-up without time_range_id, also
@@ -501,7 +493,7 @@ async def set_delivery(
                 address_id,
                 delivery_option_id,
                 receiver_name,
-                store_id,
+                brasao_store_id(),
                 token,
             )
         )
@@ -510,15 +502,14 @@ async def set_delivery(
 
 
 async def list_payment_methods(
-    supermarket: Supermarket, ctx: Context, store_id: str = "1"
+    supermarket: Supermarket, ctx: Context
 ) -> PaymentMethods:
-    """Lists the payment methods of a store.
+    """Lists the payment methods of the store.
 
     Supported supermarkets: "brasao"
 
     Args:
         supermarket: Which supermarket to query.
-        store_id: Store ID (Brasão default: "1" = Avenida).
 
     Returns:
         offline methods (paid on delivery or pick-up: id, name, accepts_change), the online
@@ -527,7 +518,7 @@ async def list_payment_methods(
     """
     if supermarket == "brasao":
         return await brasao_session(ctx).call(
-            lambda token: brasao.list_payment_methods(store_id, token)
+            lambda token: brasao.list_payment_methods(brasao_store_id(), token)
         )
 
     not_supported(supermarket, "list_payment_methods")
@@ -538,7 +529,6 @@ async def set_payment(
     payment_method_id: str,
     ctx: Context,
     change_for: float = 0,
-    store_id: str = "1",
 ) -> dict:
     """Sets in the real cart a payment made on delivery or pick-up (offline).
 
@@ -552,7 +542,6 @@ async def set_payment(
         payment_method_id: Offline method id from list_payment_methods().
         change_for: Cash value to bring change for; 0 for none. Only for methods with
             accepts_change.
-        store_id: Store ID (Brasão default: "1" = Avenida).
 
     Returns:
         Dict with the API message and the method saved.
@@ -560,7 +549,7 @@ async def set_payment(
     if supermarket == "brasao":
         return await brasao_session(ctx).call(
             lambda token: brasao.set_offline_payment(
-                payment_method_id, change_for, store_id, token
+                payment_method_id, change_for, brasao_store_id(), token
             )
         )
 
@@ -568,7 +557,7 @@ async def set_payment(
 
 
 async def set_order_remarks(
-    supermarket: Supermarket, remarks: str, ctx: Context, store_id: str = "1"
+    supermarket: Supermarket, remarks: str, ctx: Context
 ) -> dict:
     """Sets the remark for the whole order, read by the store (not the per-item remark).
 
@@ -580,21 +569,20 @@ async def set_order_remarks(
     Args:
         supermarket: Which supermarket's cart to update.
         remarks: Text for the store (e.g. "ring the bell twice").
-        store_id: Store ID (Brasão default: "1" = Avenida).
 
     Returns:
         Dict with the API message and the remarks.
     """
     if supermarket == "brasao":
         return await brasao_session(ctx).call(
-            lambda token: brasao.set_cart_remarks(remarks, store_id, token)
+            lambda token: brasao.set_cart_remarks(remarks, brasao_store_id(), token)
         )
 
     not_supported(supermarket, "set_order_remarks")
 
 
 async def get_checkout_summary(
-    supermarket: Supermarket, ctx: Context, store_id: str = "1"
+    supermarket: Supermarket, ctx: Context
 ) -> CheckoutSummary:
     """Summarizes the cart for checkout: what create_order would send.
 
@@ -604,7 +592,6 @@ async def get_checkout_summary(
 
     Args:
         supermarket: Which supermarket's cart to summarize.
-        store_id: Store ID (Brasão default: "1" = Avenida).
 
     Returns:
         delivery_type, address, scheduled date and window (scheduled_start/end, as saved in the
@@ -613,7 +600,7 @@ async def get_checkout_summary(
     """
     if supermarket == "brasao":
         return await brasao_session(ctx).call(
-            lambda token: brasao.get_checkout_summary(store_id, token)
+            lambda token: brasao.get_checkout_summary(brasao_store_id(), token)
         )
 
     not_supported(supermarket, "get_checkout_summary")
@@ -624,7 +611,6 @@ async def create_order(
     expected_total: float,
     ctx: Context,
     include_cpf_on_receipt: bool = False,
-    store_id: str = "1",
 ) -> OrderCreated:
     """PLACES THE REAL ORDER with the store. IRREVERSIBLE: the API cannot cancel it.
 
@@ -640,7 +626,6 @@ async def create_order(
         supermarket: Which supermarket to order from.
         expected_total: The total_with_shipping the user confirmed (tolerance of 1 cent).
         include_cpf_on_receipt: True to print the CPF of the account on the receipt.
-        store_id: Store ID (Brasão default: "1" = Avenida).
 
     Returns:
         order_id and the API message.
@@ -648,7 +633,9 @@ async def create_order(
     if supermarket == "brasao":
         document = receipt_document_no() if include_cpf_on_receipt else None
         return await brasao_session(ctx).call(
-            lambda token: brasao.create_order(expected_total, document, store_id, token)
+            lambda token: brasao.create_order(
+                expected_total, document, brasao_store_id(), token
+            )
         )
 
     not_supported(supermarket, "create_order")

@@ -3,7 +3,6 @@ from src.tools.instructions import BRASAO_INSTRUCTIONS, RANCHO_INSTRUCTIONS
 
 # Tools do servidor `brasao`, na ordem de registro
 BRASAO_TOOLS = [
-    brasao.list_stores,
     brasao.search_products,
     brasao.list_departments,
     brasao.get_cart,
@@ -30,7 +29,6 @@ BRASAO_TOOLS = [
 RANCHO_TOOLS = [
     rancho.search_products,
     rancho.calculate_ratio,
-    rancho.list_stores,
     rancho.list_departments,
     rancho.get_cart,
     rancho.add_to_cart,

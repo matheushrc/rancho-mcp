@@ -5,6 +5,9 @@ parâmetro `ctx: Context` (fora do schema da tool). A sessão lê `BRASAO_USER` 
 ambiente ou do `.env` na raiz do repositório (o ambiente tem precedência), faz o login na
 primeira necessidade e guarda o token. Nada disso vai para log nem para mensagem de erro.
 
+A loja usada por todas as tools vem de `BRASAO_STORE_ID` (mesma origem das credenciais), com
+padrão "1" (Brasão Avenida); ver `brasao_store_id`.
+
 Renovação do token: o JWT do `login` vale 24 h e a API não devolve `refreshToken`. A sessão
 refaz o login quando faltam menos de `RENEW_MARGIN` segundos para o `exp` do token e, se a API
 responder `UNAUTHENTICATED`, refaz uma vez e repete a operação. Um `asyncio.Lock` evita dois
@@ -41,6 +44,8 @@ logger = get_logger(__name__)
 ROOT = Path(__file__).resolve().parents[2]
 RENEW_MARGIN = 300
 LOGIN_RETRY_DELAY = 60
+# Brasão Avenida, a única loja que faz entregas hoje
+DEFAULT_STORE_ID = "1"
 
 
 def _expires_at(token: str) -> float | None:
@@ -55,8 +60,24 @@ def _expires_at(token: str) -> float | None:
         return None
 
 
-def _credentials() -> tuple[str, str]:
+def _load_env() -> None:
+    """Carrega o `.env` da raiz sem sobrescrever o ambiente (o ambiente tem precedência)."""
     load_dotenv(ROOT / ".env", override=False)
+
+
+def brasao_store_id() -> str:
+    """ID da loja do Brasão que todas as tools usam: `BRASAO_STORE_ID` ou o padrão "1".
+
+    Hoje só o Brasão Avenida (loja "1") faz entregas e o estoque é sempre o dele; por isso o
+    modelo não escolhe a loja e, sem a variável no ambiente ou no `.env`, vale o padrão
+    `DEFAULT_STORE_ID`. Serve às tools autenticadas e às públicas (busca, departamentos).
+    """
+    _load_env()
+    return os.environ.get("BRASAO_STORE_ID", "").strip() or DEFAULT_STORE_ID
+
+
+def _credentials() -> tuple[str, str]:
+    _load_env()
     user, password = os.environ.get("BRASAO_USER"), os.environ.get("BRASAO_PASSWORD")
     missing = [
         n for n, v in (("BRASAO_USER", user), ("BRASAO_PASSWORD", password)) if not v

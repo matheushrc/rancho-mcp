@@ -23,21 +23,21 @@ from src.models.brasao import (
 )
 from src.repositories import brasao as repo
 from src.repositories.brasao import SortBy
-from src.tools.session import brasao_session, receipt_document_no
+from src.tools.session import brasao_session, brasao_store_id, receipt_document_no
 
-
-async def list_stores() -> list[dict]:
-    """Lists all available Brasão Supermercados stores with their IDs, names, and slugs.
-
-    Returns:
-        List of stores with id, name, slug, and location info.
-    """
-    return await repo.list_stores()
+# Desativada: a loja é fixa por BRASAO_STORE_ID (hoje só a Avenida entrega), então o modelo não
+# precisa listar as lojas. `repo.list_stores` segue em uso por `_store_slug`.
+# async def list_stores() -> list[dict]:
+#     """Lists all available Brasão Supermercados stores with their IDs, names, and slugs.
+#
+#     Returns:
+#         List of stores with id, name, slug, and location info.
+#     """
+#     return await repo.list_stores()
 
 
 async def search_products(
     search: str,
-    store_id: str = "1",
     page: int = 1,
     page_size: int = 20,
     sort_by: SortBy = "RELEVANCE",
@@ -57,8 +57,6 @@ async def search_products(
 
     Args:
         search: Search term (e.g. "cafe", "arroz integral").
-        store_id: Store ID to search in. Defaults to "1" (Brasão Avenida).
-                  Use list_stores() to find other store IDs.
         page: Page number for pagination. Defaults to 1.
         page_size: Number of results per page (max 50). Defaults to 20.
         sort_by: Sort order — RELEVANCE, LOWER_PRICE, HIGHER_PRICE,
@@ -72,7 +70,7 @@ async def search_products(
     """
     return await repo.search_products(
         search=search,
-        store_id=store_id,
+        store_id=brasao_store_id(),
         page=page,
         page_size=page_size,
         sort_by=sort_by,
@@ -82,34 +80,27 @@ async def search_products(
     )
 
 
-async def list_departments(store_id: str = "1") -> list[dict]:
-    """Lists all product departments for a given Brasão store.
-
-    Args:
-        store_id: Store ID. Defaults to "1" (Brasão Avenida).
-
+async def list_departments() -> list[dict]:
+    """Lists all product departments of the store.
     Returns:
         List of departments with id, name, slug, and children sub-departments.
     """
-    return await repo.list_departments(store_id)
+    return await repo.list_departments(brasao_store_id())
 
 
-async def get_cart(store_id: str, ctx: Context) -> Cart:
+async def get_cart(ctx: Context) -> Cart:
     """Retrieves the current shopping cart of the logged-in account.
-
-    Args:
-        store_id: Store ID the cart belongs to.
-
     Returns:
         Cart object with items, subtotal, and total.
     """
-    return await brasao_session(ctx).call(lambda token: repo.get_cart(store_id, token))
+    return await brasao_session(ctx).call(
+        lambda token: repo.get_cart(brasao_store_id(), token)
+    )
 
 
 async def add_to_cart(
     product_id: str,
     quantity: float,
-    store_id: str,
     ctx: Context,
 ) -> Cart:
     """Adds a product to the shopping cart (or updates its quantity if already present).
@@ -120,16 +111,17 @@ async def add_to_cart(
             quantity instead of adding to it. Use 0 to remove the item. For products
             sold by weight (unit kg) it is in kg and may be fractional (e.g. 0.3); for
             products sold by unit use a whole number, since the API rounds fractions.
-        store_id: Store ID the product belongs to.
 
     Returns:
         Updated Cart object reflecting the change.
     """
 
     async def operation(token: str) -> Cart:
-        await repo.add_or_update_cart_item(product_id, quantity, store_id, token)
+        await repo.add_or_update_cart_item(
+            product_id, quantity, brasao_store_id(), token
+        )
         # Return the updated cart so the user sees the full picture
-        return await repo.get_cart(store_id, token)
+        return await repo.get_cart(brasao_store_id(), token)
 
     return await brasao_session(ctx).call(operation)
 
@@ -137,7 +129,6 @@ async def add_to_cart(
 async def set_item_remark(
     item_id: str,
     remarks: str,
-    store_id: str,
     ctx: Context,
 ) -> dict:
     """Sets or updates the remark/observation for a specific cart item.
@@ -145,13 +136,14 @@ async def set_item_remark(
     Args:
         item_id: The cart item ID (from get_cart, not the product ID).
         remarks: The note to attach to the item (e.g. "sem pele", "bem passado").
-        store_id: Store ID the cart belongs to.
 
     Returns:
         Dict with a confirmation message.
     """
     result = await brasao_session(ctx).call(
-        lambda token: repo.set_cart_item_remarks(item_id, remarks, store_id, token)
+        lambda token: repo.set_cart_item_remarks(
+            item_id, remarks, brasao_store_id(), token
+        )
     )
     return {"message": result.get("message"), "item_id": item_id, "remarks": remarks}
 
@@ -200,25 +192,23 @@ async def list_shopping_lists(ctx: Context) -> list[ShoppingList]:
 async def get_shopping_list(
     shopping_list_id: str,
     ctx: Context,
-    store_id: str = "1",
     page: int = 1,
     page_size: int = 50,
 ) -> ShoppingListPage:
-    """Retrieves the items of a shopping list, with the product as sold in one store.
+    """Retrieves the items of a shopping list, with the product as sold in the store.
 
     Args:
         shopping_list_id: List ID from list_shopping_lists().
-        store_id: Store whose price and stock are shown. Defaults to "1" (Brasão Avenida).
         page: Page number, starting at 1. Defaults to 1.
         page_size: Items per page. Defaults to 50.
 
     Returns:
         Total item count (records) and the items of the page, each with model_id, checked and
-        product (null when the product is not available in that store).
+        product (null when the product is not available in the store).
     """
     return await brasao_session(ctx).call(
         lambda token: repo.get_shopping_list(
-            shopping_list_id, token, store_id, page, page_size
+            shopping_list_id, token, brasao_store_id(), page, page_size
         )
     )
 
@@ -294,13 +284,12 @@ async def list_addresses(ctx: Context) -> list[Address]:
 
 
 async def get_delivery_options(
-    ctx: Context, address_id: str | None = None, store_id: str = "1"
+    ctx: Context, address_id: str | None = None
 ) -> DeliveryOptions:
     """Lists how the order can be received: delivery or pick-up, with dates and time windows.
 
     Args:
         address_id: Address for delivery (from list_addresses()). Defaults to the main address.
-        store_id: Store ID. Defaults to "1" (Brasão Avenida).
 
     Returns:
         types (minimum order of each), delivery_options (id, name, shipping_price,
@@ -314,7 +303,7 @@ async def get_delivery_options(
     """
 
     async def operation(token: str) -> DeliveryOptions:
-        return await repo.get_delivery_options(store_id, address_id, token)
+        return await repo.get_delivery_options(brasao_store_id(), address_id, token)
 
     return await brasao_session(ctx).call(operation)
 
@@ -326,7 +315,6 @@ async def set_delivery(
     address_id: str | None = None,
     delivery_option_id: str | None = None,
     receiver_name: str | None = None,
-    store_id: str = "1",
 ) -> dict:
     """Sets in the real cart how the order is received (delivery or pick-up) and the time window.
 
@@ -348,7 +336,6 @@ async def set_delivery(
         delivery_option_id: Delivery kind id (delivery_options[].id, e.g. Normal). Needed for
             delivery unless the address has a single option.
         receiver_name: Who receives the order. Defaults to the name of the account.
-        store_id: Store ID. Defaults to "1" (Brasão Avenida).
 
     Returns:
         Dict with the API message and what was saved (for pick-up without time_range_id, also
@@ -361,30 +348,26 @@ async def set_delivery(
             address_id,
             delivery_option_id,
             receiver_name,
-            store_id,
+            brasao_store_id(),
             token,
         )
     )
 
 
-async def list_payment_methods(ctx: Context, store_id: str = "1") -> PaymentMethods:
-    """Lists the payment methods of a store.
-
-    Args:
-        store_id: Store ID. Defaults to "1" (Brasão Avenida).
-
+async def list_payment_methods(ctx: Context) -> PaymentMethods:
+    """Lists the payment methods of the store.
     Returns:
         offline methods (paid on delivery or pick-up: id, name, accepts_change), the online
         ones (not supported by set_payment) and the number of saved cards (their data is not
         returned). With an empty cart, the API returned no offline methods: add items first.
     """
     return await brasao_session(ctx).call(
-        lambda token: repo.list_payment_methods(store_id, token)
+        lambda token: repo.list_payment_methods(brasao_store_id(), token)
     )
 
 
 async def set_payment(
-    payment_method_id: str, ctx: Context, change_for: float = 0, store_id: str = "1"
+    payment_method_id: str, ctx: Context, change_for: float = 0
 ) -> dict:
     """Sets in the real cart a payment made on delivery or pick-up (offline).
 
@@ -395,19 +378,18 @@ async def set_payment(
         payment_method_id: Offline method id from list_payment_methods().
         change_for: Cash value to bring change for; 0 for none. Only for methods with
             accepts_change.
-        store_id: Store ID. Defaults to "1" (Brasão Avenida).
 
     Returns:
         Dict with the API message and the method saved.
     """
     return await brasao_session(ctx).call(
         lambda token: repo.set_offline_payment(
-            payment_method_id, change_for, store_id, token
+            payment_method_id, change_for, brasao_store_id(), token
         )
     )
 
 
-async def set_order_remarks(remarks: str, ctx: Context, store_id: str = "1") -> dict:
+async def set_order_remarks(remarks: str, ctx: Context) -> dict:
     """Sets the remark for the whole order, read by the store (not the per-item remark).
 
     Alters the real cart: confirm the remark with the user before calling. For one item use
@@ -415,31 +397,26 @@ async def set_order_remarks(remarks: str, ctx: Context, store_id: str = "1") -> 
 
     Args:
         remarks: Text for the store (e.g. "ring the bell twice").
-        store_id: Store ID. Defaults to "1" (Brasão Avenida).
 
     Returns:
         Dict with the API message and the remarks.
     """
     return await brasao_session(ctx).call(
-        lambda token: repo.set_cart_remarks(remarks, store_id, token)
+        lambda token: repo.set_cart_remarks(remarks, brasao_store_id(), token)
     )
 
 
-async def get_checkout_summary(ctx: Context, store_id: str = "1") -> CheckoutSummary:
+async def get_checkout_summary(ctx: Context) -> CheckoutSummary:
     """Summarizes the cart for checkout: what create_order would send.
 
     Show it to the user and ask for confirmation before create_order().
-
-    Args:
-        store_id: Store ID. Defaults to "1" (Brasão Avenida).
-
     Returns:
         delivery_type, address, scheduled date and window (scheduled_start/end, as saved in the
         cart, which can differ from the schedule label), receiver, payment method and
         change_for, remarks, quantity_of_items, subtotal, shipping_cost and total_with_shipping.
     """
     return await brasao_session(ctx).call(
-        lambda token: repo.get_checkout_summary(store_id, token)
+        lambda token: repo.get_checkout_summary(brasao_store_id(), token)
     )
 
 
@@ -447,7 +424,6 @@ async def create_order(
     expected_total: float,
     ctx: Context,
     include_cpf_on_receipt: bool = False,
-    store_id: str = "1",
 ) -> OrderCreated:
     """PLACES THE REAL ORDER with the store. IRREVERSIBLE: the API cannot cancel it.
 
@@ -460,12 +436,13 @@ async def create_order(
     Args:
         expected_total: The total_with_shipping the user confirmed (tolerance of 1 cent).
         include_cpf_on_receipt: True to print the CPF of the account on the receipt.
-        store_id: Store ID. Defaults to "1" (Brasão Avenida).
 
     Returns:
         order_id and the API message.
     """
     document = receipt_document_no() if include_cpf_on_receipt else None
     return await brasao_session(ctx).call(
-        lambda token: repo.create_order(expected_total, document, store_id, token)
+        lambda token: repo.create_order(
+            expected_total, document, brasao_store_id(), token
+        )
     )
