@@ -12,7 +12,7 @@ Listas de compras do consumidor. Só existem no app: o site não tem a tela (só
 | `ShoppingListDetails` | `shoppingListItems(id: String!, storeId: String!, page: Float!, pageSize: Float!)` | `records`, `items{checked modelId product{...MinProductFragment}}` | sim: produtos com nome, preço e estoque; `priceWithDiscount` vem `0` (não `null`) em alguns sem desconto |
 | `CreateShoppingList` | `createShoppingList(name: String!)` | `id name` | sim: criou "sal". Regra do app: exige 3 ou mais caracteres e recusa nome repetido; a API aceitou "sal"; repetido não testado |
 | `UpdateShoppingList` | `updateShoppingList(id: String!, name: String!)` | `message` | não executada |
-| `UpdateShoppingListItems` | `updateShoppingListItems(shoppingListId: String!, items: [ShoppingListItemInput!]!)` | lista completa | não executada; inferência: substitui os itens (não mescla), provável |
+| `UpdateShoppingListItems` | `updateShoppingListItems(shoppingListId: String!, items: [ShoppingListItemInput!]!)` | lista completa | sim (lista temporária, já apagada): só atualiza o `checked` dos itens que já estão na lista; item não enviado fica como está, item novo é ignorado, `items: []` não muda nada; a resposta traz a lista inteira. Para adicionar use `SyncItemToShoppingLists`; para remover, `DeleteShoppingListItems` (não executada) |
 | `SyncItemToShoppingLists` | `syncItemToShoppingLists(modelId: String!, modelIds: [String!], shoppingListIds: [String!]!)` | `success` | sim: `success: "synced"` (string); item aparece desmarcado. `modelIds` e remoção das listas omitidas não testados |
 | `DeleteShoppingListItems` | `deleteShoppingListItems(shoppingListId: String!, modelIds: [String!])` | `success` | não executada |
 | `DeleteShoppingList` | `deleteShoppingList(id: String!)` | `success` | sim: `success: "deleted"`, a lista some |
@@ -23,7 +23,7 @@ Listas de compras do consumidor. Só existem no app: o site não tem a tela (só
 ## Notas
 
 - Os itens são guardados pelo `modelId` do produto, não pelo `id` do carrinho. Exemplo: o sal tem `id` 145842 e `modelId` 135843. Para resolver o `modelId`, veja `ecommerceProduct` em [catalogo.md](catalogo.md#ecommerceproduct).
-- `ShoppingListItemInput`: `modelId: String`, `checked: Boolean`. Os tipos e a obrigatoriedade são inferência.
+- `ShoppingListItemInput`: `modelId: String!`, `checked: Boolean!` (fonte: consulta autenticada, 29/11/2026). Sem um dos dois, ou com `checked: null`, a resposta é 400 `missing input value`; tipo errado (número em `modelId`) dá 400 `invalid input value`. Não há outro campo: `quantity` dá `Field "quantity" is not defined by type "ShoppingListItemInput"`.
 - Existe `shoppingList(id: ...)`, que o app não usa. Devolve `{ shoppingList { id name items{...} } }` (fonte: consulta autenticada, 29/11/2026).
 - O app tem uma família separada de listas do clube: `ClubShoppingList`, `ClubShoppingLists`, `CreateClubShoppingList`, `UpdateClubShoppingList`, `DeleteClubShoppingList` e `AddItemToClubShoppingLists`. Não foi validada; o texto está em [operacoes-app.graphql](operacoes-app.graphql) (fonte: repositório, 29/11/2026).
 - Nas operações, `id` e `shoppingListId` recebem o ID da lista (`<shopping-list-id>`).

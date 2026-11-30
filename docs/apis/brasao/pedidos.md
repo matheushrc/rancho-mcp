@@ -19,7 +19,9 @@ como ser desfeito pela API.
 | `orderId`     | `ID!`    | **Sim**     |
 | `description` | `String` | Não         |
 
-`description` é enviado pelo app (fonte: repositório, 29/11/2026; não testado). Inferência: é o motivo do cancelamento.
+`description` é o motivo do cancelamento, digitado pelo usuário na tela "Solicitar cancelamento" do app (rótulo "Motivo", placeholder "Digite o motivo do cancelamento"; chaves `screen.order_history.cancel_order.validation.required` e `.validation.max`). A query `OrderDetails` do app lê `orderCancelable`, `requestCancelReason` e `requestCancelDate` do pedido. Fonte: repositório (bundle do app v3005.1.0), 29/11/2026. Pela API, `description` não foi testado: `CreateCartOrder` não se executa.
+
+Os status `screen.order_history.cancel_order.status.pending` e `screen.order_history.cancel_order.status.canceled` indicam que o app trata a operação como pedido de cancelamento (inferência, coerente com a nota do autor acima).
 
 **Mutation Completa:**
 
