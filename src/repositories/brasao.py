@@ -165,9 +165,22 @@ def _singular(word: str) -> str:
     return word
 
 
+# Grafias de uma mesma palavra que nenhuma regra iguala, já sem acento e no singular; o valor
+# é a grafia usada nos nomes do catálogo do Brasão (fonte: consulta, 29/11/2026).
+SPELLING_VARIANTS: dict[str, str] = {
+    "mucarela": "mussarela",
+    "mozzarella": "mussarela",
+    "mozarela": "mussarela",
+    "muzarela": "mussarela",
+    "muzzarela": "mussarela",
+    "mussarella": "mussarela",
+}
+
+
 def _normalize_word(word: str) -> str:
-    """Singular pelo RSLP, sem acento e com a vogal final de gênero igualada."""
+    """Singular pelo RSLP, sem acento, grafia unificada e vogal final de gênero igualada."""
     word = _strip_accents(_singular(word))
+    word = SPELLING_VARIANTS.get(word, word)
     if len(word) >= 4:
         # Gênero (`preta`/`preto`), que não é do RSLP: passo à parte, depois do plural. A
         # vogal final `a`/`o`, com ou sem o `s` que sobra das exceções, vira `o`.
