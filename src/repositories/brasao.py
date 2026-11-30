@@ -93,15 +93,19 @@ def _parse_cart(raw: dict) -> Cart:
             name=item["product"]["name"],
             quantity=item["quantity"],
             price=float(item["price"]),
-            discount=float(item["discount"]) if item.get("discount") else None,
+            discount=float(item["discount"])
+            if item.get("discount") is not None
+            else None,
         )
         for item in raw.get("cartItems", [])
     ]
     return Cart(
         consumer_id=str(raw["consumerId"]) if raw.get("consumerId") else None,
         store_id=str(raw["storeId"]) if raw.get("storeId") else None,
-        subtotal=float(raw["subTotal"]) if raw.get("subTotal") else None,
-        total=float(raw["cartTotalValue"]) if raw.get("cartTotalValue") else None,
+        subtotal=float(raw["subTotal"]) if raw.get("subTotal") is not None else None,
+        total=float(raw["cartTotalValue"])
+        if raw.get("cartTotalValue") is not None
+        else None,
         quantity_of_items=raw.get("quantityOfItems"),
         items=items,
     )
