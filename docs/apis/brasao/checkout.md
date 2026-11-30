@@ -10,7 +10,8 @@ autenticada. Exigem token. `CreateCartOrder` cria um pedido real. A ordem das ch
 > `SaveCartRemarks` e `CreateCartOrder`, enviadas sem token, passam pela validação do gateway e
 > devolvem `UNAUTHENTICATED`; um campo ou argumento inexistente devolveria 400 `invalid query`.
 > Execução autenticada de 30/11/2026, loja 1 (fonte: consulta): cada seção diz se a operação foi
-> executada com token. `CartPickUpSchedule`, `SaveCartPickUpSchedule` e `SaveCartRemarks` não foram.
+> executada com token. `SaveCartPickUpSchedule` e `SaveCartRemarks` não foram; `CartPickUpSchedule` foi
+> executada e recusada (ver a seção dela).
 > Os argumentos das operações deste arquivo batem com os do app (fonte: repositório, 29/11/2026 e
 > 30/11/2026).
 
@@ -208,8 +209,12 @@ query CartPickUpSchedule($storeId: ID!) {
 }
 ```
 
-É a agenda da retirada; a da entrega é a [`DeliverySchedule`](#deliveryschedule-query). Não foi
-executada com token (fonte: consulta, 30/11/2026).
+É a agenda da retirada; a da entrega é a [`DeliverySchedule`](#deliveryschedule-query).
+
+Executada com token, loja 1, com o carrinho em `DELIVERY` e endereço gravado, e também com o
+carrinho vazio, ela é recusada com a mensagem "É obrigatório passar o endereco_id ou
+endereco_clube_id" (fonte: consulta, 30/11/2026). Que ela devolva a agenda depois de
+`SaveCartDeliveryType` com `PICK_UP` não foi verificado (inferência).
 
 ---
 

@@ -49,9 +49,13 @@ respostas, logs ou mensagens de erro.
 - O login usa `BRASAO_USER` e `BRASAO_PASSWORD` do ambiente ou do `.env`; nenhuma tool recebe
   credencial ou token. Não registre esses valores em log.
 - `CreateCartOrder` envia o pedido de verdade ao supermercado, e `CancelOrder` não cancela com o
-  usuário cliente: um pedido enviado não tem volta pela API. Nunca execute `CreateCartOrder`, nem
-  para testar: o autor já a validou e ela funciona. Não conte com `CancelOrder` para desfazer nada.
-  Detalhes em `docs/apis/brasao/pedidos.md`.
+  usuário cliente: um pedido enviado não tem volta pela API. A tool `create_order` a executa: chame-a
+  só para uma compra real, depois de mostrar o `get_checkout_summary` e de o autor confirmar
+  explicitamente aquele pedido. Nunca a execute para testar, nem num script ou subagente; o código
+  dela se verifica sem rede. Não conte com `CancelOrder` para desfazer nada. Detalhes em
+  `docs/apis/brasao/pedidos.md` e `docs/apis/brasao/checkout.md`.
+- `set_delivery`, `set_payment` e `set_order_remarks` mexem no checkout do carrinho real: peça
+  confirmação antes, como em `add_to_cart`.
 
 ## Forma de trabalho
 

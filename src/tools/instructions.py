@@ -34,9 +34,22 @@ vantajosa quando houver.
 _CARRINHO = """\
 Carrinho e listas:
 - `add_to_cart` e `set_item_remark` mexem no carrinho real: peça confirmação ao usuário antes de \
-chamá-las. Estas tools não enviam o pedido.
+chamá-las. `add_to_cart` e `set_item_remark` não enviam o pedido; só `create_order` envia.
 - `create_shopping_list`, `add_to_shopping_list` e `remove_from_shopping_list` mexem nas listas \
 reais da conta: peça confirmação ao usuário antes de chamá-las, como no carrinho.
+
+Fechar a compra (só pagamento na entrega ou retirada; pagamento online não é suportado):
+- Fluxo: `list_addresses`, `get_delivery_options`, `set_delivery`, `list_payment_methods`, \
+`set_payment`, `set_order_remarks` (opcional), `get_checkout_summary` e, por fim, `create_order`.
+- `set_delivery`, `set_payment` e `set_order_remarks` alteram o carrinho real: peça confirmação \
+antes de chamá-las.
+- Retirada: se `get_delivery_options` não trouxer as faixas (`pickup_note`), chame `set_delivery` \
+com `delivery_type="pickup"` e sem `time_range_id`; ela grava o tipo e devolve as faixas. Depois \
+chame de novo com o `time_range_id` escolhido. Na entrega o `time_range_id` é obrigatório.
+- `create_order` envia o pedido de verdade e não tem volta pela API. Só a chame depois de mostrar \
+o resumo (`get_checkout_summary`) e de o usuário confirmar explicitamente o pedido e o total, e \
+passe esse total em `expected_total`. Nunca a use para testar. Se a resposta se perder, confira \
+`list_orders` antes de tentar de novo.
 """
 
 BRASAO_INSTRUCTIONS = _BUSCA.format(comparacao="") + "\n" + _RESPOSTA + "\n" + _CARRINHO

@@ -67,8 +67,8 @@ observação possam ser refeitos é inferência, e nenhuma dessas repetições f
 5. Entrega ou retirada, e horário:
    - Entrega: `SaveCartDeliveryType` (`DELIVERY` e `addressId`) → `DeliverySchedule` →
      `SaveCartDeliverySchedule` ([checkout.md](checkout.md)).
-   - Retirada (inferência: `CartPickUpSchedule` e `SaveCartPickUpSchedule` não foram executadas
-     com token): `SaveCartDeliveryType` (`PICK_UP`) → `CartPickUpSchedule` →
+   - Retirada (inferência: ver [`CartPickUpSchedule`](checkout.md#cartpickupschedule-query);
+     `SaveCartPickUpSchedule` não foi executada): `SaveCartDeliveryType` (`PICK_UP`) → `CartPickUpSchedule` →
      `SaveCartPickUpSchedule` ([checkout.md](checkout.md)).
 6. Pagamento: `AllPaymentMethods` e `SaveCartOfflinePaymentMethod` ([checkout.md](checkout.md)).
 7. Observação do pedido (opcional): `SaveCartRemarks` ([checkout.md](checkout.md)).

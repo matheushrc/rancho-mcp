@@ -247,3 +247,239 @@ class BrasaoQueries:
           }
         }
     """)
+
+    ADDRESSES = textwrap.dedent("""
+        query Addresses {
+          me {
+            addresses {
+              id
+              postalCode
+              street
+              neighborhood
+              number
+              complement
+              city {
+                name
+                state { federativeUnit }
+              }
+              main
+            }
+          }
+        }
+    """)
+
+    CONSUMER_NAME = textwrap.dedent("""
+        query ConsumerName {
+          me { name }
+        }
+    """)
+
+    CART_DELIVERY_TYPES = textwrap.dedent("""
+        query CartDeliveryTypes($storeId: ID!, $addressId: ID) {
+          cartDeliveryTypes(storeId: $storeId, addressId: $addressId) {
+            deliveryTypes {
+              deliveryType
+              minPrice
+              deliversAddress
+            }
+          }
+        }
+    """)
+
+    DELIVERY_SCHEDULE = textwrap.dedent("""
+        query DeliverySchedule($storeId: ID!, $addressId: ID!) {
+          cartDeliverySchedule(storeId: $storeId, addressId: $addressId) {
+            deliveries {
+              id
+              name
+              deliveryPrice
+              minOrderPrice
+              warningMessage
+              scheduleDates {
+                date
+                scheduleTimeRanges {
+                  id
+                  fromTime
+                  toTime
+                  price
+                  disabled
+                }
+              }
+            }
+          }
+        }
+    """)
+
+    CART_PICK_UP_SCHEDULE = textwrap.dedent("""
+        query CartPickUpSchedule($storeId: ID!) {
+          cartPickUpSchedule(storeId: $storeId) {
+            scheduleDates {
+              date
+              scheduleTimeRanges {
+                id
+                fromTime
+                toTime
+                price
+                disabled
+              }
+            }
+          }
+        }
+    """)
+
+    SAVE_CART_DELIVERY_TYPE = textwrap.dedent("""
+        mutation SaveCartDeliveryType(
+          $storeId: ID!
+          $deliveryType: CartDeliveryType!
+          $addressId: ID
+        ) {
+          saveCartDeliveryType(
+            storeId: $storeId
+            deliveryType: $deliveryType
+            addressId: $addressId
+          ) {
+            message
+          }
+        }
+    """)
+
+    SAVE_CART_DELIVERY_SCHEDULE = textwrap.dedent("""
+        mutation SaveCartDeliverySchedule(
+          $addressId: ID!
+          $storeId: ID!
+          $deliveryScheduleItemId: ID!
+          $timeRangeId: ID!
+          $receiverName: String
+        ) {
+          saveCartDeliverySchedule(
+            addressId: $addressId
+            storeId: $storeId
+            deliveryScheduleItemId: $deliveryScheduleItemId
+            timeRangeId: $timeRangeId
+            receiverName: $receiverName
+          ) {
+            message
+          }
+        }
+    """)
+
+    SAVE_CART_PICK_UP_SCHEDULE = textwrap.dedent("""
+        mutation SaveCartPickUpSchedule(
+          $storeId: ID!
+          $timeRangeId: ID!
+          $receiverName: ID
+        ) {
+          saveCartPickUpSchedule(
+            storeId: $storeId
+            timeRangeId: $timeRangeId
+            receiverName: $receiverName
+          ) {
+            message
+          }
+        }
+    """)
+
+    ALL_PAYMENT_METHODS = textwrap.dedent("""
+        query AllPaymentMethods($storeId: ID!) {
+          cartOnlinePaymentMethods(storeId: $storeId) {
+            paymentMethods {
+              id
+              name
+            }
+            savedCards {
+              id
+            }
+          }
+          cartOfflinePaymentMethods(storeId: $storeId) {
+            paymentMethods {
+              id
+              name
+              acceptChange
+            }
+          }
+        }
+    """)
+
+    SAVE_CART_OFFLINE_PAYMENT_METHOD = textwrap.dedent("""
+        mutation SaveCartOfflinePaymentMethod(
+          $storeId: ID!
+          $paymentMethodId: ID!
+          $changeFor: Float!
+        ) {
+          saveCartOfflinePaymentMethod(
+            storeId: $storeId
+            paymentMethodId: $paymentMethodId
+            changeFor: $changeFor
+          ) {
+            message
+          }
+        }
+    """)
+
+    SAVE_CART_REMARKS = textwrap.dedent("""
+        mutation SaveCartRemarks($storeId: ID!, $remarks: String!) {
+          saveCartRemarks(storeId: $storeId, remarks: $remarks) {
+            message
+          }
+        }
+    """)
+
+    CHECKOUT_CART = textwrap.dedent("""
+        query CartV2($storeId: ID!) {
+          cartV2(storeId: $storeId) {
+            deliveryType
+            paymentType
+            uponDeliveryPaymentMethod
+            onlinePaymentMethod
+            changeFor
+            scheduledDate
+            initialScheduledTime
+            finalScheduledTime
+            deliveryScheduledTimeId
+            pickUpScheduledTimeId
+            receiverName
+            remarks
+            quantityOfItems
+            subTotal
+            shippingCost
+            checkOutTotalValueWithShipping
+            deliveryAddress {
+              id
+              street
+              number
+              complement
+              neighborhood
+              postalCode
+            }
+          }
+        }
+    """)
+
+    CREATE_CART_ORDER = textwrap.dedent("""
+        mutation CreateCartOrder(
+          $storeId: ID!
+          $sessionId: String!
+          $card: CardInput
+          $installments: Int
+          $receiptDocumentNo: String
+          $receiptAddress: String
+          $tokenizedCard: TokenizedCardInput
+          $paymentReservation: Boolean
+          $alternativeLabel: Boolean
+        ) {
+          createCartOrder(
+            storeId: $storeId
+            sessionId: $sessionId
+            card: $card
+            installments: $installments
+            receiptDocumentNo: $receiptDocumentNo
+            receiptAddress: $receiptAddress
+            tokenizedCard: $tokenizedCard
+            paymentReservation: $paymentReservation
+            alternativeLabel: $alternativeLabel
+          ) {
+            message
+            orderId
+          }
+        }
+    """)

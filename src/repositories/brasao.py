@@ -6,29 +6,42 @@ requisições, trata os erros GraphQL e converte as respostas nos modelos de `sr
 - As operações autenticadas (carrinho, pedidos e listas) recebem o `token` do `login`, enviado
   como `Authorization: Bearer`. Quem chama obtém e renova o token (ver `src/tools/session.py`);
   uma resposta de token recusado (`UNAUTHENTICATED` ou `invalid_token`) vira `AuthenticationError`.
-- `CreateCartOrder` não está aqui de propósito: ela envia o pedido de verdade (ver CLAUDE.md).
+- `create_order` (`CreateCartOrder`) envia o pedido de verdade e não tem volta pela API: ela só
+  é chamada pela tool `create_order`, depois da confirmação do usuário (ver CLAUDE.md).
 """
 
 import re
 import unicodedata
+import uuid
 from difflib import SequenceMatcher
 from itertools import pairwise
 from typing import Literal
 
 import httpx
 from mcp.server.mcpserver.utilities.logging import get_logger
+from pydantic import ValidationError
 
 from src.models.brasao import (
+    Address,
     BrasaoProduct,
     Cart,
     CartItem,
+    CheckoutSummary,
+    DeliveryOption,
+    DeliveryOptions,
+    DeliveryType,
+    OrderCreated,
     OrderDetail,
     OrderItem,
     OrderPage,
     OrderSummary,
+    PaymentMethod,
+    PaymentMethods,
+    ScheduleDay,
     ShoppingList,
     ShoppingListItem,
     ShoppingListPage,
+    TimeRange,
 )
 from src.queries.brasao import BrasaoQueries
 
@@ -574,3 +587,519 @@ async def remove_item_from_shopping_list(
         f"remove_from_shopping_list: model {model_id} removed from list {shopping_list_id}"
     )
     return data.get("data", {}).get("deleteShoppingListItems", {}).get("success", "")
+
+
+# --- Fechamento da compra (endereço, entrega, pagamento e pedido) ---
+
+
+def _float(value: float | str | None) -> float | None:
+    return float(value) if value is not None else None
+
+
+def _parse_address(raw: dict) -> Address:
+    city = raw.get("city") or {}
+    return Address(
+        id=str(raw["id"]),
+        street=raw.get("street"),
+        number=raw.get("number"),
+        complement=raw.get("complement"),
+        neighborhood=raw.get("neighborhood"),
+        city=city.get("name"),
+        state=(city.get("state") or {}).get("federativeUnit"),
+        postal_code=raw.get("postalCode"),
+        main=raw.get("main"),
+    )
+
+
+async def list_addresses(token: str) -> list[Address]:
+    """Endereços da conta, sem coordenadas."""
+    data = await _graphql(BrasaoQueries.ADDRESSES, token=token)
+    _raise_on_errors(data, "list_addresses")
+    raw = (data.get("data", {}).get("me") or {}).get("addresses") or []
+    addresses = [_parse_address(a) for a in raw]
+    logger.info(f"list_addresses: {len(addresses)} addresses")
+    return addresses
+
+
+async def _main_address_id(token: str) -> str:
+    """`id` do endereço principal (ou do único endereço) da conta."""
+    addresses = await list_addresses(token)
+    main = [a for a in addresses if a.main] or (
+        addresses if len(addresses) == 1 else []
+    )
+    if not main:
+        raise ValueError(
+            "No main address on the account: pass address_id (see list_addresses())"
+        )
+    return main[0].id
+
+
+def _parse_schedule_days(raw: list[dict] | None) -> list[ScheduleDay]:
+    return [
+        ScheduleDay(
+            date=day["date"],
+            time_ranges=[
+                TimeRange(
+                    id=str(r["id"]),
+                    from_time=r["fromTime"],
+                    to_time=r["toTime"],
+                    price=_float(r.get("price")),
+                    disabled=bool(r.get("disabled")),
+                )
+                for r in day.get("scheduleTimeRanges") or []
+            ],
+        )
+        for day in raw or []
+    ]
+
+
+def _parse_delivery_options(raw: list[dict] | None) -> list[DeliveryOption]:
+    return [
+        DeliveryOption(
+            id=str(d["id"]),
+            name=d["name"],
+            shipping_price=_float(d.get("deliveryPrice")),
+            minimum_order=_float(d.get("minOrderPrice")),
+            warning=d.get("warningMessage"),
+            dates=_parse_schedule_days(d.get("scheduleDates")),
+        )
+        for d in raw or []
+    ]
+
+
+async def _delivery_schedule(
+    store_id: str, address_id: str, token: str
+) -> list[DeliveryOption]:
+    variables = {"storeId": store_id, "addressId": address_id}
+    data = await _graphql(BrasaoQueries.DELIVERY_SCHEDULE, variables, token=token)
+    _raise_on_errors(data, "get_delivery_options")
+    schedule = data.get("data", {}).get("cartDeliverySchedule") or {}
+    return _parse_delivery_options(schedule.get("deliveries"))
+
+
+async def _pickup_schedule(store_id: str, token: str) -> list[ScheduleDay]:
+    data = await _graphql(
+        BrasaoQueries.CART_PICK_UP_SCHEDULE, {"storeId": store_id}, token=token
+    )
+    _raise_on_errors(data, "get_delivery_options")
+    schedule = data.get("data", {}).get("cartPickUpSchedule") or {}
+    return _parse_schedule_days(schedule.get("scheduleDates"))
+
+
+async def get_delivery_options(
+    store_id: str, address_id: str | None, token: str
+) -> DeliveryOptions:
+    """Tipos de entrega da loja, com os horários de entrega (no endereço) e de retirada."""
+    address_id = address_id or await _main_address_id(token)
+    data = await _graphql(
+        BrasaoQueries.CART_DELIVERY_TYPES,
+        {"storeId": store_id, "addressId": address_id},
+        token=token,
+    )
+    _raise_on_errors(data, "get_delivery_options")
+    raw_types = (data.get("data", {}).get("cartDeliveryTypes") or {}).get(
+        "deliveryTypes"
+    ) or []
+    types = [
+        DeliveryType(
+            type=t["deliveryType"],
+            minimum_order=_float(t.get("minPrice")),
+            delivers_address=t.get("deliversAddress"),
+        )
+        for t in raw_types
+    ]
+    offered = {t.type: t for t in types}
+    delivery_options: list[DeliveryOption] = []
+    if "DELIVERY" in offered and offered["DELIVERY"].delivers_address is not False:
+        delivery_options = await _delivery_schedule(store_id, address_id, token)
+    pickup_dates: list[ScheduleDay] = []
+    pickup_note = None
+    if "PICK_UP" in offered:
+        try:
+            pickup_dates = await _pickup_schedule(store_id, token)
+        except AuthenticationError:
+            raise
+        except ValueError as exc:
+            # A API só lê a agenda de retirada com um endereço já gravado no carrinho
+            logger.warning(f"get_delivery_options: pick-up schedule failed ({exc})")
+            pickup_note = (
+                f"Pick-up windows could not be read: {exc}. Save the pick-up type first "
+                "with set_delivery(delivery_type='pickup') without time_range_id: it "
+                "returns the windows."
+            )
+    logger.info(
+        f"get_delivery_options(store={store_id}): {len(types)} types, "
+        f"{len(delivery_options)} delivery options"
+    )
+    return DeliveryOptions(
+        address_id=address_id,
+        types=types,
+        delivery_options=delivery_options,
+        pickup_dates=pickup_dates,
+        pickup_note=pickup_note,
+    )
+
+
+def _require_open_range(days: list[ScheduleDay], time_range_id: str) -> None:
+    for day in days:
+        for time_range in day.time_ranges:
+            if time_range.id == time_range_id:
+                if time_range.disabled:
+                    raise ValueError(
+                        f"Time range '{time_range_id}' is not available "
+                        "(disabled): choose another from get_delivery_options()"
+                    )
+                return
+    raise ValueError(
+        f"Time range '{time_range_id}' not found: use an id from get_delivery_options()"
+    )
+
+
+async def get_consumer_name(token: str) -> str:
+    """Nome do consumidor da conta, usado como recebedor padrão."""
+    data = await _graphql(BrasaoQueries.CONSUMER_NAME, token=token)
+    _raise_on_errors(data, "get_consumer_name")
+    name = (data.get("data", {}).get("me") or {}).get("name")
+    if not name:
+        raise ValueError("The account has no name: pass receiver_name")
+    return name
+
+
+async def set_delivery(
+    delivery_type: Literal["delivery", "pickup"],
+    time_range_id: str | None,
+    address_id: str | None,
+    delivery_option_id: str | None,
+    receiver_name: str | None,
+    store_id: str,
+    token: str,
+) -> dict:
+    """Grava no carrinho o tipo de entrega, o horário e o recebedor.
+
+    A entrega confere o horário na agenda antes de gravar; a retirada grava o tipo e só depois
+    confere o horário, porque a agenda de retirada só é lida com o tipo gravado (observado:
+    recusa com o carrinho em DELIVERY). Sem `address_id`, usa o endereço principal (ou o
+    único); sem `delivery_option_id`, a entrega só vale se o endereço tiver uma única opção.
+
+    Retirada sem `time_range_id`: grava só o tipo `PICK_UP` e devolve as faixas lidas em
+    seguida, para a tool ser chamada de novo com o horário. Na entrega o horário é obrigatório.
+    """
+    if time_range_id is None and delivery_type == "delivery":
+        raise ValueError(
+            "time_range_id is required for delivery: choose a window from "
+            "get_delivery_options()"
+        )
+    if time_range_id is not None:
+        receiver_name = receiver_name or await get_consumer_name(token)
+    if delivery_type == "delivery":
+        assert time_range_id is not None
+        address_id = address_id or await _main_address_id(token)
+        options = await _delivery_schedule(store_id, address_id, token)
+        if delivery_option_id is None:
+            if len(options) != 1:
+                names = ", ".join(f"{o.id} ({o.name})" for o in options) or "none"
+                raise ValueError(
+                    "Pass delivery_option_id: the address has these delivery options: "
+                    f"{names}"
+                )
+            delivery_option_id = options[0].id
+        option = next((o for o in options if o.id == delivery_option_id), None)
+        if option is None:
+            raise ValueError(
+                f"Delivery option '{delivery_option_id}' not found: "
+                "use an id from get_delivery_options()"
+            )
+        _require_open_range(option.dates, time_range_id)
+        type_variables = {
+            "storeId": store_id,
+            "deliveryType": "DELIVERY",
+            "addressId": address_id,
+        }
+    else:
+        address_id = address_id or await _main_address_id(token)
+        type_variables = {
+            "storeId": store_id,
+            "deliveryType": "PICK_UP",
+            "addressId": address_id,
+        }
+
+    data = await _graphql(
+        BrasaoQueries.SAVE_CART_DELIVERY_TYPE, type_variables, token=token
+    )
+    _raise_on_errors(data, "set_delivery")
+    if delivery_type == "pickup" and time_range_id is None:
+        logger.info(f"set_delivery(store={store_id}): pickup type saved, no window yet")
+        type_result = data.get("data", {}).get("saveCartDeliveryType") or {}
+        pickup_dates: list[ScheduleDay] = []
+        note = "Pick-up type saved. Call set_delivery again with a time_range_id below."
+        try:
+            pickup_dates = await _pickup_schedule(store_id, token)
+        except AuthenticationError:
+            raise
+        except ValueError as exc:
+            note = f"Pick-up type saved, but the windows could not be read: {exc}"
+        return {
+            "message": type_result.get("message"),
+            "delivery_type": delivery_type,
+            "address_id": address_id,
+            "pickup_dates": [d.model_dump() for d in pickup_dates],
+            "note": note,
+        }
+    if delivery_type == "pickup":
+        assert time_range_id is not None
+        _require_open_range(await _pickup_schedule(store_id, token), time_range_id)
+    if delivery_type == "delivery":
+        data = await _graphql(
+            BrasaoQueries.SAVE_CART_DELIVERY_SCHEDULE,
+            {
+                "storeId": store_id,
+                "addressId": address_id,
+                "deliveryScheduleItemId": delivery_option_id,
+                "timeRangeId": time_range_id,
+                "receiverName": receiver_name,
+            },
+            token=token,
+        )
+        result = data.get("data", {}).get("saveCartDeliverySchedule") or {}
+    else:
+        data = await _graphql(
+            BrasaoQueries.SAVE_CART_PICK_UP_SCHEDULE,
+            {
+                "storeId": store_id,
+                "timeRangeId": time_range_id,
+                "receiverName": receiver_name,
+            },
+            token=token,
+        )
+        result = data.get("data", {}).get("saveCartPickUpSchedule") or {}
+    _raise_on_errors(data, "set_delivery")
+    logger.info(f"set_delivery(store={store_id}): {delivery_type} saved")
+    return {
+        "message": result.get("message"),
+        "delivery_type": delivery_type,
+        "time_range_id": time_range_id,
+        "address_id": address_id,
+        "delivery_option_id": delivery_option_id,
+        "receiver_name": receiver_name,
+    }
+
+
+async def list_payment_methods(store_id: str, token: str) -> PaymentMethods:
+    """Formas de pagamento online e offline da loja; dos cartões salvos só a contagem."""
+    data = await _graphql(
+        BrasaoQueries.ALL_PAYMENT_METHODS, {"storeId": store_id}, token=token
+    )
+    _raise_on_errors(data, "list_payment_methods")
+    result = data.get("data", {})
+    online = result.get("cartOnlinePaymentMethods") or {}
+    offline = result.get("cartOfflinePaymentMethods") or {}
+    methods = PaymentMethods(
+        offline=[
+            PaymentMethod(
+                id=str(m["id"]),
+                name=m["name"],
+                accepts_change=bool(m.get("acceptChange")),
+            )
+            for m in offline.get("paymentMethods") or []
+        ],
+        online=[
+            PaymentMethod(id=str(m["id"]), name=m["name"])
+            for m in online.get("paymentMethods") or []
+        ],
+        saved_cards_count=len(online.get("savedCards") or []),
+    )
+    logger.info(
+        f"list_payment_methods(store={store_id}): {len(methods.offline)} offline, "
+        f"{len(methods.online)} online"
+    )
+    return methods
+
+
+async def set_offline_payment(
+    payment_method_id: str, change_for: float, store_id: str, token: str
+) -> dict:
+    """Grava no carrinho um pagamento na entrega ou retirada (offline)."""
+    if change_for < 0:
+        raise ValueError("change_for cannot be negative")
+    methods = await list_payment_methods(store_id, token)
+    offline = next((m for m in methods.offline if m.id == payment_method_id), None)
+    if offline is None:
+        if any(m.id == payment_method_id for m in methods.online):
+            raise ValueError(
+                f"Payment method '{payment_method_id}' is online, which is not "
+                "supported: choose an offline method from list_payment_methods()"
+            )
+        raise ValueError(
+            f"Payment method '{payment_method_id}' not found: "
+            "use an offline id from list_payment_methods()"
+        )
+    if change_for and not offline.accepts_change:
+        raise ValueError(f"'{offline.name}' does not accept change: use change_for=0")
+    variables = {
+        "storeId": store_id,
+        "paymentMethodId": payment_method_id,
+        "changeFor": change_for,
+    }
+    data = await _graphql(
+        BrasaoQueries.SAVE_CART_OFFLINE_PAYMENT_METHOD, variables, token=token
+    )
+    _raise_on_errors(data, "set_payment")
+    logger.info(f"set_payment(store={store_id}): method {payment_method_id} saved")
+    result = data.get("data", {}).get("saveCartOfflinePaymentMethod") or {}
+    return {
+        "message": result.get("message"),
+        "payment_method_id": payment_method_id,
+        "payment_method": offline.name,
+        "change_for": change_for,
+    }
+
+
+async def set_cart_remarks(remarks: str, store_id: str, token: str) -> dict:
+    """Grava a observação do pedido inteiro (a dos itens é `set_cart_item_remarks`)."""
+    data = await _graphql(
+        BrasaoQueries.SAVE_CART_REMARKS,
+        {"storeId": store_id, "remarks": remarks},
+        token=token,
+    )
+    _raise_on_errors(data, "set_order_remarks")
+    logger.info(f"set_order_remarks(store={store_id}): remarks saved")
+    result = data.get("data", {}).get("saveCartRemarks") or {}
+    return {"message": result.get("message"), "remarks": remarks}
+
+
+async def get_checkout_summary(store_id: str, token: str) -> CheckoutSummary:
+    """Resumo do carrinho para o fechamento: entrega, horário, pagamento e totais."""
+    data = await _graphql(
+        BrasaoQueries.CHECKOUT_CART, {"storeId": store_id}, token=token
+    )
+    _raise_on_errors(data, "get_checkout_summary")
+    raw = data.get("data", {}).get("cartV2") or {}
+    address = raw.get("deliveryAddress")
+    return CheckoutSummary(
+        delivery_type=raw.get("deliveryType"),
+        address=_parse_address(address) if address else None,
+        scheduled_date=raw.get("scheduledDate"),
+        scheduled_start=raw.get("initialScheduledTime"),
+        scheduled_end=raw.get("finalScheduledTime"),
+        delivery_time_range_id=_str_or_none(raw.get("deliveryScheduledTimeId")),
+        pickup_time_range_id=_str_or_none(raw.get("pickUpScheduledTimeId")),
+        receiver_name=raw.get("receiverName"),
+        payment_type=raw.get("paymentType"),
+        payment_method=raw.get("uponDeliveryPaymentMethod")
+        or raw.get("onlinePaymentMethod"),
+        change_for=_float(raw.get("changeFor")),
+        remarks=raw.get("remarks"),
+        quantity_of_items=_float(raw.get("quantityOfItems")),
+        subtotal=_float(raw.get("subTotal")),
+        shipping_cost=_float(raw.get("shippingCost")),
+        total_with_shipping=_float(raw.get("checkOutTotalValueWithShipping")),
+    )
+
+
+def _str_or_none(value: str | int | None) -> str | None:
+    return str(value) if value is not None else None
+
+
+def _redact(text: str, secret: str | None) -> str:
+    """Tira o `secret` (e a versão só com dígitos) de `text`."""
+    if not secret:
+        return text
+    digits = re.sub(r"\D", "", secret)
+    for variant in (secret, digits):
+        if variant:
+            text = text.replace(variant, "***")
+    return text
+
+
+def _check_ready_for_order(summary: CheckoutSummary, expected_total: float) -> None:
+    """Recusa o pedido se o carrinho não está pronto ou o total mudou desde a confirmação."""
+    if not summary.quantity_of_items:
+        raise ValueError("The cart is empty: there is nothing to order")
+    if summary.delivery_type is None:
+        raise ValueError("Delivery type not set: use set_delivery() first")
+    if summary.delivery_type == "DELIVERY":
+        scheduled = summary.delivery_time_range_id
+        if summary.address is None:
+            raise ValueError("Delivery address not set: use set_delivery() first")
+    else:
+        scheduled = summary.pickup_time_range_id
+    if scheduled is None:
+        raise ValueError("Time window not set: use set_delivery() first")
+    if summary.payment_type != "UPON_DELIVERY" or not summary.payment_method:
+        raise ValueError(
+            "Payment not set to pay on delivery/pick-up: use set_payment() first "
+            "(online payment is not supported)"
+        )
+    total = summary.total_with_shipping
+    if total is None:
+        raise ValueError("The cart total is unavailable: check get_checkout_summary()")
+    if abs(total - expected_total) > 0.01 + 1e-9:
+        raise ValueError(
+            f"The cart total is {total:.2f}, not the expected {expected_total:.2f}: "
+            "show get_checkout_summary() to the user and ask them to confirm again"
+        )
+
+
+async def create_order(
+    expected_total: float,
+    receipt_document_no: str | None,
+    store_id: str,
+    token: str,
+) -> OrderCreated:
+    """Envia o pedido de verdade (`CreateCartOrder`), uma única vez.
+
+    Antes lê o carrinho e recusa se não está pronto ou se o total difere de `expected_total`.
+    A mutation não é repetida: um `AuthenticationError` dela vira `ValueError` (a API só o
+    devolve antes de executar, e assim a sessão não refaz a chamada), e uma falha de rede ou
+    resposta ilegível avisa que o pedido pode ter sido criado. O CPF sai de qualquer mensagem
+    e log.
+    """
+    summary = await get_checkout_summary(store_id, token)
+    _check_ready_for_order(summary, expected_total)
+    variables = {
+        "storeId": store_id,
+        "sessionId": str(uuid.uuid4()),
+        "card": None,
+        "installments": None,
+        "tokenizedCard": None,
+        "paymentReservation": False,
+        "alternativeLabel": False,
+        "receiptAddress": summary.address.id if summary.address else None,
+        "receiptDocumentNo": receipt_document_no,
+    }
+    try:
+        data = await _graphql(BrasaoQueries.CREATE_CART_ORDER, variables, token=token)
+    except (httpx.HTTPError, ValueError) as exc:
+        logger.error(f"create_order: no usable response ({type(exc).__name__})")
+        raise ValueError(
+            f"The order request got no usable response ({type(exc).__name__}): the "
+            "order may or may not have been placed. Check list_orders() before trying again"
+        ) from exc
+    try:
+        errors = data.get("errors")
+        if errors:
+            if any(_is_auth_error(e) for e in errors):
+                raise ValueError(
+                    "The access token was rejected and the order was not placed: try again"
+                )
+            message = _redact(
+                str(errors[0].get("message", "Unknown error")), receipt_document_no
+            )
+            logger.error(f"create_order error: {message}")
+            raise ValueError(f"Order failed: {message}")
+        result = (data.get("data") or {}).get("createCartOrder") or {}
+        order_id = result.get("orderId")
+        if not order_id:
+            raise ValueError(
+                "The API returned no order id: the order may or may not have been "
+                "placed. Check list_orders() before trying again"
+            )
+        order = OrderCreated(order_id=str(order_id), message=result.get("message"))
+    except (AttributeError, TypeError, KeyError, IndexError, ValidationError) as exc:
+        logger.error(f"create_order: unexpected response shape ({type(exc).__name__})")
+        raise ValueError(
+            f"The order request got an unexpected response ({type(exc).__name__}): the "
+            "order may or may not have been placed. Check list_orders() before trying again"
+        ) from exc
+    logger.info(f"create_order(store={store_id}): order {order.order_id} placed")
+    return order

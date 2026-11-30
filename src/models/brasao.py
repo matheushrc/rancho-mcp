@@ -116,3 +116,122 @@ class ShoppingListPage(BaseModel):
     items: list[ShoppingListItem] = Field(
         default_factory=list, description="Items of this page"
     )
+
+
+class Address(BaseModel):
+    id: str = Field(..., description="Address ID; pass it as address_id")
+    street: str | None = Field(None, description="Street")
+    number: str | None = Field(None, description="Street number")
+    complement: str | None = Field(None, description="Complement")
+    neighborhood: str | None = Field(None, description="Neighborhood")
+    city: str | None = Field(None, description="City (not set in the checkout summary)")
+    state: str | None = Field(None, description="State abbreviation")
+    postal_code: str | None = Field(None, description="Postal code (CEP)")
+    main: bool | None = Field(
+        None, description="Whether it is the main address of the account"
+    )
+
+
+class TimeRange(BaseModel):
+    id: str = Field(..., description="Time range ID; pass it as time_range_id")
+    from_time: str = Field(..., description="Start of the window (HH:MM)")
+    to_time: str = Field(..., description="End of the window (HH:MM)")
+    price: float | None = Field(None, description="Extra price of this window")
+    disabled: bool = Field(..., description="True when the window cannot be chosen")
+
+
+class ScheduleDay(BaseModel):
+    date: str = Field(..., description="Date (YYYY-MM-DD)")
+    time_ranges: list[TimeRange] = Field(
+        default_factory=list, description="Windows of the day"
+    )
+
+
+class DeliveryType(BaseModel):
+    type: str = Field(..., description="DELIVERY or PICK_UP")
+    minimum_order: float | None = Field(None, description="Minimum order value")
+    delivers_address: bool | None = Field(
+        None, description="Whether the store delivers to the address (delivery only)"
+    )
+
+
+class DeliveryOption(BaseModel):
+    id: str = Field(..., description="Pass it as delivery_option_id")
+    name: str = Field(..., description="Delivery kind (e.g. Normal)")
+    shipping_price: float | None = Field(None, description="Shipping cost")
+    minimum_order: float | None = Field(None, description="Minimum order value")
+    warning: str | None = Field(None, description="Notice from the store")
+    dates: list[ScheduleDay] = Field(
+        default_factory=list, description="Dates with their time windows"
+    )
+
+
+class DeliveryOptions(BaseModel):
+    address_id: str | None = Field(None, description="Address the delivery data is for")
+    types: list[DeliveryType] = Field(
+        default_factory=list, description="Delivery types the store offers"
+    )
+    delivery_options: list[DeliveryOption] = Field(
+        default_factory=list,
+        description="Delivery kinds with freight and windows; empty without delivery",
+    )
+    pickup_dates: list[ScheduleDay] = Field(
+        default_factory=list,
+        description="Pick-up dates and windows; empty without pick-up",
+    )
+    pickup_note: str | None = Field(
+        None, description="Why the pick-up windows could not be read, when that happens"
+    )
+
+
+class PaymentMethod(BaseModel):
+    id: str = Field(..., description="Pass it as payment_method_id")
+    name: str = Field(..., description="Method name")
+    accepts_change: bool | None = Field(
+        None, description="Whether change_for is accepted (offline methods only)"
+    )
+
+
+class PaymentMethods(BaseModel):
+    offline: list[PaymentMethod] = Field(
+        default_factory=list,
+        description="Pay on delivery or pick-up; the only ones set_payment accepts",
+    )
+    online: list[PaymentMethod] = Field(
+        default_factory=list, description="Online methods; not supported by set_payment"
+    )
+    saved_cards_count: int = Field(
+        0, description="Number of cards saved in the account"
+    )
+
+
+class CheckoutSummary(BaseModel):
+    delivery_type: str | None = Field(None, description="DELIVERY or PICK_UP")
+    address: Address | None = Field(None, description="Delivery address")
+    scheduled_date: str | None = Field(None, description="Scheduled date (ISO 8601)")
+    scheduled_start: str | None = Field(
+        None, description="Start of the window saved in the cart"
+    )
+    scheduled_end: str | None = Field(
+        None, description="End of the window saved in the cart"
+    )
+    delivery_time_range_id: str | None = Field(
+        None, description="Chosen delivery window"
+    )
+    pickup_time_range_id: str | None = Field(None, description="Chosen pick-up window")
+    receiver_name: str | None = Field(None, description="Who receives the order")
+    payment_type: str | None = Field(None, description="e.g. UPON_DELIVERY")
+    payment_method: str | None = Field(None, description="Chosen payment method name")
+    change_for: float | None = Field(None, description="Cash to bring change for")
+    remarks: str | None = Field(None, description="Remarks of the whole order")
+    quantity_of_items: float | None = Field(None, description="Quantity of items")
+    subtotal: float | None = Field(None, description="Items subtotal")
+    shipping_cost: float | None = Field(None, description="Shipping cost")
+    total_with_shipping: float | None = Field(
+        None, description="Total to pay; pass it as expected_total to create_order"
+    )
+
+
+class OrderCreated(BaseModel):
+    order_id: str = Field(..., description="ID of the order that was placed")
+    message: str | None = Field(None, description="Message from the API")

@@ -18,15 +18,15 @@ Gerado por `scripts/docs_sumario.py`; não edite à mão. Leia o trecho com Read
 
 ## docs/ARCHITECTURE.md — Arquitetura
 
-- `1-136` Arquitetura
+- `1-167` Arquitetura
   - `8-24` Servidores
-  - `26-58` Tools e suporte por mercado
-  - `60-77` Transporte
-  - `79-93` Autenticação
-  - `95-104` Erros
-  - `106-118` Camadas
-  - `120-126` Integração com cada mercado
-  - `128-136` Modelos
+  - `26-87` Tools e suporte por mercado
+  - `89-106` Transporte
+  - `108-122` Autenticação
+  - `124-133` Erros
+  - `135-147` Camadas
+  - `149-155` Integração com cada mercado
+  - `157-167` Modelos
 
 ## docs/KNOWN_PROBLEMS.md — Problemas conhecidos
 
@@ -82,20 +82,20 @@ Gerado por `scripts/docs_sumario.py`; não edite à mão. Leia o trecho com Read
 
 ## docs/apis/brasao/checkout.md — Brasão: checkout
 
-- `1-645` Brasão: checkout
-  - `19-73` SaveCartDeliveryType (mutation)
-  - `75-120` SaveCartPickUpSchedule (mutation)
-  - `122-169` SaveCartOfflinePaymentMethod (mutation)
-  - `171-214` CartPickUpSchedule (query)
-  - `216-282` AllPaymentMethods (query)
-  - `284-320` CartDeliveryTypes (query)
-  - `322-365` Addresses (query)
-  - `367-431` DeliverySchedule (query)
-  - `433-485` SaveCartDeliverySchedule (mutation)
-  - `487-509` CartV2 (query)
-  - `511-544` SaveCartRemarks (mutation)
-  - `546-631` CreateCartOrder (mutation)
-  - `633-645` Configurações de Entrega
+- `1-650` Brasão: checkout
+  - `20-74` SaveCartDeliveryType (mutation)
+  - `76-121` SaveCartPickUpSchedule (mutation)
+  - `123-170` SaveCartOfflinePaymentMethod (mutation)
+  - `172-219` CartPickUpSchedule (query)
+  - `221-287` AllPaymentMethods (query)
+  - `289-325` CartDeliveryTypes (query)
+  - `327-370` Addresses (query)
+  - `372-436` DeliverySchedule (query)
+  - `438-490` SaveCartDeliverySchedule (mutation)
+  - `492-514` CartV2 (query)
+  - `516-549` SaveCartRemarks (mutation)
+  - `551-636` CreateCartOrder (mutation)
+  - `638-650` Configurações de Entrega
 
 ## docs/apis/brasao/conteudo.md — Brasão: conteúdo do site
 

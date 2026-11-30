@@ -20,6 +20,7 @@ import asyncio
 import base64
 import json
 import os
+import re
 import time
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
@@ -66,6 +67,20 @@ def _credentials() -> tuple[str, str]:
             "Define them in the server environment or in the .env file at the repository root."
         )
     return user, password
+
+
+def receipt_document_no() -> str:
+    """CPF do login (`BRASAO_USER`) no formato 000.000.000-00, para a nota do pedido.
+
+    O erro não traz o valor da variável.
+    """
+    digits = re.sub(r"\D", "", _credentials()[0])
+    if len(digits) != 11:
+        raise ToolError(
+            "BRASAO_USER is not a CPF with 11 digits, so it cannot go on the receipt: "
+            "use include_cpf_on_receipt=false"
+        )
+    return f"{digits[:3]}.{digits[3:6]}.{digits[6:9]}-{digits[9:]}"
 
 
 async def _anticipated[T](awaitable: Awaitable[T]) -> T:

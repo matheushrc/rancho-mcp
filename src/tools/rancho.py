@@ -15,13 +15,20 @@ Adding a new supermarket
    a supermarket with login needs its own session there.
 """
 
+from typing import Literal
+
 from mcp.server.mcpserver import Context
 
 from src.models.brasao import (
+    Address,
     BrasaoProduct,
     Cart,
+    CheckoutSummary,
+    DeliveryOptions,
+    OrderCreated,
     OrderDetail,
     OrderPage,
+    PaymentMethods,
     ShoppingList,
     ShoppingListPage,
 )
@@ -29,7 +36,7 @@ from src.models.produto import Razao, UnitTypes
 from src.repositories import brasao
 from src.repositories.brasao import SortBy
 from src.tools.base import Supermarket, not_supported
-from src.tools.session import brasao_session
+from src.tools.session import brasao_session, receipt_document_no
 
 # Nome próprio no rancho: é o que aparece em `$defs` no schema da tool
 type BrasaoSortBy = SortBy
@@ -394,3 +401,254 @@ async def remove_from_shopping_list(
         }
 
     not_supported(supermarket, "remove_from_shopping_list")
+
+
+async def list_addresses(supermarket: Supermarket, ctx: Context) -> list[Address]:
+    """Lists the delivery addresses of the logged-in account.
+
+    Supported supermarkets: "brasao"
+
+    Args:
+        supermarket: Which supermarket's account to read.
+
+    Returns:
+        Addresses with id, street, number, complement, neighborhood, city, state, postal code
+        and main (true for the main address). Coordinates are not returned.
+    """
+    if supermarket == "brasao":
+        return await brasao_session(ctx).call(brasao.list_addresses)
+
+    not_supported(supermarket, "list_addresses")
+
+
+async def get_delivery_options(
+    supermarket: Supermarket,
+    ctx: Context,
+    address_id: str | None = None,
+    store_id: str = "1",
+) -> DeliveryOptions:
+    """Lists how the order can be received: delivery or pick-up, with dates and time windows.
+
+    Supported supermarkets: "brasao"
+
+    Args:
+        supermarket: Which supermarket to query.
+        address_id: Address for delivery (from list_addresses()). Defaults to the main address.
+        store_id: Store ID (Brasão default: "1" = Avenida).
+
+    Returns:
+        types (minimum order of each), delivery_options (id, name, shipping_price,
+        minimum_order, warning and dates with time_ranges: id, from_time, to_time, price,
+        disabled) and pickup_dates. Windows with disabled=true cannot be chosen. The id of a
+        delivery option goes in set_delivery's delivery_option_id and the id of a window in
+        time_range_id. With an empty cart, delivery_options came back empty from the API: add
+        items first. pickup_note carries the API refusal when pick-up windows cannot be read: the
+        API reads them only after the pick-up type is saved, so call set_delivery(
+        delivery_type="pickup") without time_range_id to save it and get the windows.
+    """
+    if supermarket == "brasao":
+        return await brasao_session(ctx).call(
+            lambda token: brasao.get_delivery_options(store_id, address_id, token)
+        )
+
+    not_supported(supermarket, "get_delivery_options")
+
+
+async def set_delivery(
+    supermarket: Supermarket,
+    delivery_type: Literal["delivery", "pickup"],
+    ctx: Context,
+    time_range_id: str | None = None,
+    address_id: str | None = None,
+    delivery_option_id: str | None = None,
+    receiver_name: str | None = None,
+    store_id: str = "1",
+) -> dict:
+    """Sets in the real cart how the order is received (delivery or pick-up) and the time window.
+
+    Supported supermarkets: "brasao"
+
+    Alters the real cart: confirm the choice with the user before calling. For delivery, the
+    window is checked against get_delivery_options() before anything is saved. For pick-up
+    with a time_range_id, the pick-up type is saved first and the window is checked after
+    (the pick-up schedule is only readable then), so an invalid window can leave the cart set
+    to pick-up. The window the cart stores can differ from the label of the schedule (check
+    start and end with get_checkout_summary()).
+
+    Args:
+        supermarket: Which supermarket's cart to update.
+        delivery_type: "delivery" or "pickup".
+        time_range_id: Window id, not disabled. Required for delivery (from
+            get_delivery_options() delivery_options[].dates). For pick-up, leave it out first:
+            the pick-up type is saved alone and the pick-up windows are returned
+            (pickup_dates); then call again with the chosen time_range_id.
+        address_id: Delivery address (from list_addresses()). Defaults to the main address.
+            Optional for pick-up.
+        delivery_option_id: Delivery kind id (delivery_options[].id, e.g. Normal). Needed for
+            delivery unless the address has a single option.
+        receiver_name: Who receives the order. Defaults to the name of the account.
+        store_id: Store ID (Brasão default: "1" = Avenida).
+
+    Returns:
+        Dict with the API message and what was saved (for pick-up without time_range_id, also
+        pickup_dates and a note).
+    """
+    if supermarket == "brasao":
+        return await brasao_session(ctx).call(
+            lambda token: brasao.set_delivery(
+                delivery_type,
+                time_range_id,
+                address_id,
+                delivery_option_id,
+                receiver_name,
+                store_id,
+                token,
+            )
+        )
+
+    not_supported(supermarket, "set_delivery")
+
+
+async def list_payment_methods(
+    supermarket: Supermarket, ctx: Context, store_id: str = "1"
+) -> PaymentMethods:
+    """Lists the payment methods of a store.
+
+    Supported supermarkets: "brasao"
+
+    Args:
+        supermarket: Which supermarket to query.
+        store_id: Store ID (Brasão default: "1" = Avenida).
+
+    Returns:
+        offline methods (paid on delivery or pick-up: id, name, accepts_change), the online
+        ones (not supported by set_payment) and the number of saved cards (their data is not
+        returned). With an empty cart, the API returned no offline methods: add items first.
+    """
+    if supermarket == "brasao":
+        return await brasao_session(ctx).call(
+            lambda token: brasao.list_payment_methods(store_id, token)
+        )
+
+    not_supported(supermarket, "list_payment_methods")
+
+
+async def set_payment(
+    supermarket: Supermarket,
+    payment_method_id: str,
+    ctx: Context,
+    change_for: float = 0,
+    store_id: str = "1",
+) -> dict:
+    """Sets in the real cart a payment made on delivery or pick-up (offline).
+
+    Supported supermarkets: "brasao"
+
+    Alters the real cart: confirm the choice with the user before calling. Online payment is
+    not supported.
+
+    Args:
+        supermarket: Which supermarket's cart to update.
+        payment_method_id: Offline method id from list_payment_methods().
+        change_for: Cash value to bring change for; 0 for none. Only for methods with
+            accepts_change.
+        store_id: Store ID (Brasão default: "1" = Avenida).
+
+    Returns:
+        Dict with the API message and the method saved.
+    """
+    if supermarket == "brasao":
+        return await brasao_session(ctx).call(
+            lambda token: brasao.set_offline_payment(
+                payment_method_id, change_for, store_id, token
+            )
+        )
+
+    not_supported(supermarket, "set_payment")
+
+
+async def set_order_remarks(
+    supermarket: Supermarket, remarks: str, ctx: Context, store_id: str = "1"
+) -> dict:
+    """Sets the remark for the whole order, read by the store (not the per-item remark).
+
+    Supported supermarkets: "brasao"
+
+    Alters the real cart: confirm the remark with the user before calling. For one item use
+    set_item_remark().
+
+    Args:
+        supermarket: Which supermarket's cart to update.
+        remarks: Text for the store (e.g. "ring the bell twice").
+        store_id: Store ID (Brasão default: "1" = Avenida).
+
+    Returns:
+        Dict with the API message and the remarks.
+    """
+    if supermarket == "brasao":
+        return await brasao_session(ctx).call(
+            lambda token: brasao.set_cart_remarks(remarks, store_id, token)
+        )
+
+    not_supported(supermarket, "set_order_remarks")
+
+
+async def get_checkout_summary(
+    supermarket: Supermarket, ctx: Context, store_id: str = "1"
+) -> CheckoutSummary:
+    """Summarizes the cart for checkout: what create_order would send.
+
+    Supported supermarkets: "brasao"
+
+    Show it to the user and ask for confirmation before create_order().
+
+    Args:
+        supermarket: Which supermarket's cart to summarize.
+        store_id: Store ID (Brasão default: "1" = Avenida).
+
+    Returns:
+        delivery_type, address, scheduled date and window (scheduled_start/end, as saved in the
+        cart, which can differ from the schedule label), receiver, payment method and
+        change_for, remarks, quantity_of_items, subtotal, shipping_cost and total_with_shipping.
+    """
+    if supermarket == "brasao":
+        return await brasao_session(ctx).call(
+            lambda token: brasao.get_checkout_summary(store_id, token)
+        )
+
+    not_supported(supermarket, "get_checkout_summary")
+
+
+async def create_order(
+    supermarket: Supermarket,
+    expected_total: float,
+    ctx: Context,
+    include_cpf_on_receipt: bool = False,
+    store_id: str = "1",
+) -> OrderCreated:
+    """PLACES THE REAL ORDER with the store. IRREVERSIBLE: the API cannot cancel it.
+
+    Supported supermarkets: "brasao"
+
+    Call only after get_checkout_summary() was shown to the user and they explicitly
+    confirmed the order and its total; never to test. It makes one single request and never
+    retries; if the answer is lost, check list_orders() before trying again. It refuses an
+    empty cart, a cart without delivery type, time window or pay-on-delivery payment, and a
+    total different from expected_total.
+
+    Args:
+        supermarket: Which supermarket to order from.
+        expected_total: The total_with_shipping the user confirmed (tolerance of 1 cent).
+        include_cpf_on_receipt: True to print the CPF of the account on the receipt.
+        store_id: Store ID (Brasão default: "1" = Avenida).
+
+    Returns:
+        order_id and the API message.
+    """
+    if supermarket == "brasao":
+        document = receipt_document_no() if include_cpf_on_receipt else None
+        return await brasao_session(ctx).call(
+            lambda token: brasao.create_order(expected_total, document, store_id, token)
+        )
+
+    not_supported(supermarket, "create_order")
