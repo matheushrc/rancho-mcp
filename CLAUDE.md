@@ -7,7 +7,7 @@ tools com o parâmetro `supermarket` (hoje só o Brasão).
 
 - Ambiente: `uv sync` (Python 3.15, fixado em `.python-version`).
 - Rodar um servidor via stdio: `uv run --directory <raiz do repo> python src/servers/<nome>.py`.
-  Os três estão registrados no escopo de usuário do Claude Code com esse comando; confira com
+  Os dois estão registrados no escopo de usuário do Claude Code com esse comando; confira com
   `claude mcp list`.
 - Lint: `uv run ruff check src` e `uv run ruff format src`.
 - Para checar se um servidor sobe sem cliente MCP, importe-o e liste as tools:
