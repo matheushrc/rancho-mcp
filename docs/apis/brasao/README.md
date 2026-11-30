@@ -9,7 +9,7 @@ mora num só arquivo.
 | [conteudo.md](conteudo.md) | encartes, receitas, formulários, páginas, links em destaque e notificações | não |
 | [auth.md](auth.md) | `login` | não |
 | [carrinho.md](carrinho.md) | `AddOrUpdateCartItem`, `AddOrUpdateCartItemV2` (peso fracionado), `Cart` e `SetCartItemRemarks` | sim |
-| [checkout.md](checkout.md) | entrega, retirada, pagamento, observações e `CreateCartOrder` | sim |
+| [checkout.md](checkout.md) | endereços, entrega, retirada, pagamento, observações, estado do checkout e `CreateCartOrder` | sim |
 | [pedidos.md](pedidos.md) | `Orders`, `OrderDetails` e `CancelOrder` (que não cancela com o usuário cliente) | sim |
 | [listas.md](listas.md) | listas de compras (só no app): 9 operações | sim |
 | [fluxo-compra.md](fluxo-compra.md) | ordem das operações de uma compra | — |

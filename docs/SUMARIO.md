@@ -82,16 +82,20 @@ Gerado por `scripts/docs_sumario.py`; não edite à mão. Leia o trecho com Read
 
 ## docs/apis/brasao/checkout.md — Brasão: checkout
 
-- `1-406` Brasão: checkout
-  - `14-64` SaveCartDeliveryType (mutation)
-  - `66-107` SaveCartPickUpSchedule (mutation)
-  - `109-152` SaveCartOfflinePaymentMethod (mutation)
-  - `154-194` CartPickUpSchedule (query)
-  - `196-254` AllPaymentMethods (query)
-  - `256-283` CartDeliveryTypes (query)
-  - `285-316` SaveCartRemarks (mutation)
-  - `318-393` CreateCartOrder (mutation)
-  - `395-406` Configurações de Entrega
+- `1-645` Brasão: checkout
+  - `19-73` SaveCartDeliveryType (mutation)
+  - `75-120` SaveCartPickUpSchedule (mutation)
+  - `122-169` SaveCartOfflinePaymentMethod (mutation)
+  - `171-214` CartPickUpSchedule (query)
+  - `216-282` AllPaymentMethods (query)
+  - `284-320` CartDeliveryTypes (query)
+  - `322-365` Addresses (query)
+  - `367-431` DeliverySchedule (query)
+  - `433-485` SaveCartDeliverySchedule (mutation)
+  - `487-509` CartV2 (query)
+  - `511-544` SaveCartRemarks (mutation)
+  - `546-631` CreateCartOrder (mutation)
+  - `633-645` Configurações de Entrega
 
 ## docs/apis/brasao/conteudo.md — Brasão: conteúdo do site
 
@@ -107,7 +111,7 @@ Gerado por `scripts/docs_sumario.py`; não edite à mão. Leia o trecho com Read
 
 ## docs/apis/brasao/fluxo-compra.md — Brasão: fluxo de compra
 
-- `1-23` Brasão: fluxo de compra
+- `1-84` Brasão: fluxo de compra
 
 ## docs/apis/brasao/listas.md — Brasão: listas de compras
 
