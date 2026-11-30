@@ -62,6 +62,11 @@ respostas, logs ou mensagens de erro.
   escopo pedido, não ações novas.
 - Faça a mudança mínima que resolve o pedido. Não refatore nem "melhore" código adjacente; se
   notar código morto ou problemas fora do escopo, mencione sem alterar.
+- Exceção: um problema simples fora do escopo pode ser corrigido sem pedir. Simples quer dizer
+  correção pequena, local e de solução óbvia, como um bug de poucas linhas ou um erro num doc, que
+  não muda interface de tool, dependências nem o comportamento pedido pelo autor e não mexe no
+  carrinho real. Verifique a correção, informe-a no relatório e commite-a separada do pedido. O
+  que não for simples, ou exigir uma escolha do autor, continua só mencionado.
 - Respeite as escolhas já feitas pelo autor em arquivos como `.gitignore` (por exemplo, `tests/`
   é ignorado de propósito). Antes de levantar uma preocupação sobre arquivos do repositório,
   confira com `git ls-files` se eles existem.
