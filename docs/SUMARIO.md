@@ -343,5 +343,4 @@ Gerado por `scripts/docs_sumario.py`; não edite à mão. Leia o trecho com Read
 - `.claude/agents/claude-docs-auditor.md` — Auditor de docs
 - `.claude/agents/claude-docs-reviewer.md` — Revisor de docs
 - `.claude/agents/claude-docs-writer.md` — Documentador
-- `.claude/agents/mercado.md` — Agente de compras
 - `CLAUDE.md` — Diretrizes do repositório

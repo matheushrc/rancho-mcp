@@ -18,7 +18,7 @@ Cada fato mora num só doc dono; os outros só apontam com link para ele.
 | App Android do Brasão: APKs e scripts que leem o app | `apps/brasao-android/README.md` |
 | Uso do projeto | `README.md` |
 | Regras para agentes | `CLAUDE.md` |
-| Prompt do agente de compras | `.claude/agents/mercado.md` e o campo `instructions` dos servidores, em `src/tools/instructions.py` |
+| Regras de uso das tools para o modelo (compras) | O campo `instructions` dos servidores, em `src/tools/instructions.py` |
 
 ---
 
